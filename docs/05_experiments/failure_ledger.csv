@@ -1,0 +1,2 @@
+failure_id,run_id,task_id,taxonomy_code,what_happened,root_cause,severity,fix_idea,retest_result,status
+EXAMPLE-F1,EXAMPLE-001,T3,F03,Wrong unit used,unknown,medium,Add unit check,not retested,SYNTHETIC
