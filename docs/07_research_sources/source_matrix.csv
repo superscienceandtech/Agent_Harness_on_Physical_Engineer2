@@ -1,0 +1,4 @@
+source_id,organization,title,url,what_it_supports,type,checked_on,notes
+S001,Kaggle,PLE competition page,https://www.kaggle.com/competitions/physical-engineerings-last-exam,rules and rubric and deadline,official,,check live page for changes
+S002,Google Research,PLE repository,https://github.com/google-research/ple,protocol and kit,official,,read the README
+S003,Team,Tayef demo data,docs/05_experiments/source_data/tayef_demo/PROVENANCE.md,demo ledger and failures,internal,,DEMO data only
