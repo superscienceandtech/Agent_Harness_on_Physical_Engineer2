@@ -1,0 +1,2 @@
+claim_id,claim,evidence_type,evidence_link,run_ids,verified_by,date_verified,status
+EXAMPLE-C1,Model A and B tied on 5 pretend tasks,run record,docs/05_experiments/records/EXAMPLE-001.md,EXAMPLE-001,none,,SYNTHETIC
