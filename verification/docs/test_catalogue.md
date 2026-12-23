@@ -72,3 +72,17 @@ The 20 test functions run as 24 cases.
 2. Change one thing.
 3. Assert the status and the check ID you expect.
 4. Name it with the next free ID (for example T-UNIT-04) and add a row to the table above.
+
+## Added 22 Dec 2026 (verification module)
+
+Synthetic data only. Test IDs follow the same pattern as the 18 Dec catalogue.
+
+| Group | IDs | What it covers | Type |
+|---|---|---|---|
+| Cable example | T-CABLE-01 to T-CABLE-10 | Correct pass, missing return wire, unit error, missing input, zero area, negative current, conflicting length, missing source, zero current, wrong checker | normal, negative, boundary |
+| Cable properties | T-CABLE-PROP-01, T-CABLE-PROP-02 | Correct result always passes, 2 percent error always caught | property |
+| Plan checks | T-PLAN-01 to T-PLAN-17 | Schema, duplicates, unknown dependency, self loop, 2-step and long cycles, shared dependency (no false alarm), acceptance checks, status rules, 3000-step plan | normal, negative, boundary |
+| Plan properties | T-PLAN-PROP-01, T-PLAN-PROP-02 | Random loop-free plan always passes, added back-edge always caught | property |
+| Solution checks | T-SOL-01 to T-SOL-19 | Hard and soft constraints, bounds, objective, equality, tolerance edges, infeasible/unknown/timeout never PASS, invalid numbers, malformed input, inputs unchanged | normal, negative, boundary |
+| Solution properties | T-SOL-PROP-01, T-SOL-PROP-02 | Any feasible point passes, any c1 violation of 0.01 or more is caught | property |
+| Report | T-REP-01 to T-REP-09 | Required fields, unique run ids, stable hash, UTC time, repeatable report, counts, save and reload, odd input | normal, boundary |

@@ -5,7 +5,7 @@ PASS, FAIL, WARNING = "PASS", "FAIL", "WARNING"
 
 REL_TOL = 1e-3  # 0.1 percent for engineering results (team recommendation)
 ABS_TOL = 1e-9  # only matters when the expected answer is exactly 0
-CHECKER_VERSION = "0.1"
+CHECKER_VERSION = "0.2"
 
 
 def finding(check, status, severity, message):
