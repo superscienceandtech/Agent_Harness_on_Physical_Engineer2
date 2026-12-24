@@ -791,3 +791,30 @@ Two frontend documentation files have been prepared:
 - Live API integration, runtime response validation and integration QA remain pending.
 
 The two documentation files and their original handover entry were committed as `083a509` and pushed directly to `upstream/main`. This historical status correction is a separate documentation change.
+
+## API Client Security & Reliability Review — 25 December 2026
+
+**Status:** Focused client-level review completed. No confirmed security vulnerability was identified. No production code changes were made as part of this review.
+
+### Review findings
+
+- Reviewed base URL validation, relative request-path handling, request headers, JSON body serialization, response parsing and error classification.
+- Confirmed that parent-directory traversal paths are rejected by the request-path boundary.
+- Observed that percent-encoded forward and backward path separators are accepted within the configured base path. Their security impact remains unverified because backend and proxy decoding/routing behavior is not yet confirmed.
+- Confirmed that malformed, empty and non-JSON successful responses are classified as invalid responses.
+- The client does not explicitly validate response Content-Type before attempting JSON parsing. Whether this is required remains dependent on the approved API contract.
+- Abort errors are preserved during fetch and response-body reading.
+- Request preparation failures expose generic errors rather than serialized request data or raw exception details.
+
+### Automated verification
+
+- `CI=1 PAGER=cat pnpm exec vitest run src/lib/api-client.test.ts --reporter=dot` — PASS (13 tests).
+- `git diff --check` — PASS.
+- Additional read-only Node experiments checked URL normalization, encoded request paths, headers, JSON serialization and response handling.
+
+### Scope and limitations
+
+- This was a focused API-client review, not a full frontend regression run or external penetration test.
+- Backend/proxy behavior could not be verified without an approved API contract and available runtime.
+- No endpoint, DTO, authentication behavior or production integration was introduced.
+- The API client remains disconnected from the production dashboard.

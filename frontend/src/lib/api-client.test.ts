@@ -123,9 +123,11 @@ describe("createApiClient", () => {
 
   it("classifies response body read failures as network errors", async () => {
     const response = new Response("temporary body");
+
     vi.spyOn(response, "text").mockRejectedValue(
       new Error("Body read failed"),
     );
+
     mockFetch.mockResolvedValue(response);
 
     const client = createApiClient(BASE_URL);
@@ -136,6 +138,28 @@ describe("createApiClient", () => {
       name: "ApiClientError",
       kind: "network",
     });
+  });
+
+  it("preserves abort errors when reading the response body", async () => {
+    const controller = new AbortController();
+    const response = new Response("temporary body");
+    const abortError = new DOMException("Request aborted", "AbortError");
+
+    vi.spyOn(response, "text").mockImplementation(async () => {
+      controller.abort();
+      throw abortError;
+    });
+
+    mockFetch.mockResolvedValue(response);
+
+    const client = createApiClient(BASE_URL);
+
+    await expect(
+      client.requestJson("experiments", {
+        method: "GET",
+        signal: controller.signal,
+      }),
+    ).rejects.toBe(abortError);
   });
 
   it("preserves abort errors", async () => {
@@ -160,6 +184,7 @@ describe("createApiClient", () => {
     expect(() => createApiClient("ftp://api.example.test")).toThrow(
       TypeError,
     );
+
     expect(() =>
       createApiClient("https://user:password@api.example.test"),
     ).toThrow(TypeError);
