@@ -767,3 +767,27 @@ Vitest emitted an informational jsdom environment performance notice. No test fa
 Only `frontend/src/components/dashboard-ui-states.test.tsx` is modified for this review. The production UI-state component remains unchanged.
 
 The test and documentation changes have not been committed, pushed, or merged.
+
+## Frontend Architecture and API Readiness Documentation — 24 December 2026
+
+Two frontend documentation files have been prepared:
+
+- `frontend-architecture.md` documents the implemented Next.js frontend, main dashboard, synthetic experiment dashboard, shared UI components, API boundary, data flow diagram and current limitations.
+- `api-integration-readiness-checklist.md` records the required approvals, frontend preparation, resource readiness, integration QA and completion criteria.
+
+### Review status
+
+- [x] Frontend architecture documented from existing source files.
+- [x] Synthetic experiment data clearly distinguished from official results.
+- [x] API transport helper documented as disconnected from the production dashboard.
+- [x] API approval and runtime confirmation requirements documented.
+- [x] Source references and related documentation links checked.
+- [x] Whitespace validation passed.
+
+### Remaining blockers
+
+- Yousuf must approve the API contract and base URLs.
+- Rafi must confirm backend/runtime availability and actual behavior.
+- Live API integration, runtime response validation and integration QA remain pending.
+
+The two new documentation files are currently untracked and have not been committed or pushed.
