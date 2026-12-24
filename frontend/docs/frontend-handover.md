@@ -730,7 +730,7 @@ No unapproved endpoint, DTO, response schema, authentication behavior, or live c
 
 ## Frontend Verification & Recovery UI Readiness Review — 24 December 2026
 
-**Status:** Local UI-state audit, additional interaction tests, and automated frontend QA completed. Changes remain uncommitted and unpushed.
+**Status:** UI-state audit, additional interaction tests, and automated frontend QA completed. Committed as `1019880` and pushed directly to `upstream/main`.
 
 ### Review findings
 
@@ -766,7 +766,7 @@ Vitest emitted an informational jsdom environment performance notice. No test fa
 
 Only `frontend/src/components/dashboard-ui-states.test.tsx` is modified for this review. The production UI-state component remains unchanged.
 
-The test and documentation changes have not been committed, pushed, or merged.
+The test and its original handover entry were committed as `1019880` and pushed directly to `upstream/main`. This historical status correction is a separate documentation change.
 
 ## Frontend Architecture and API Readiness Documentation — 24 December 2026
 
@@ -790,4 +790,4 @@ Two frontend documentation files have been prepared:
 - Rafi must confirm backend/runtime availability and actual behavior.
 - Live API integration, runtime response validation and integration QA remain pending.
 
-The two new documentation files are currently untracked and have not been committed or pushed.
+The two documentation files and their original handover entry were committed as `083a509` and pushed directly to `upstream/main`. This historical status correction is a separate documentation change.
