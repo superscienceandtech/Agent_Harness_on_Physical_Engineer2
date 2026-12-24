@@ -727,3 +727,43 @@ Live API integration remains blocked until both conditions are met:
 2. Rafi confirms backend/runtime availability and behavior.
 
 No unapproved endpoint, DTO, response schema, authentication behavior, or live competition data has been introduced. The experiment dashboard continues to use clearly labelled synthetic demo data.
+
+## Frontend Verification & Recovery UI Readiness Review — 24 December 2026
+
+**Status:** Local UI-state audit, additional interaction tests, and automated frontend QA completed. Changes remain uncommitted and unpushed.
+
+### Review findings
+
+- Reviewed the shared `LoadingState`, `ErrorState`, `EmptyState`, and `PartialDataNotice` components.
+- Confirmed that `ErrorState` supports an optional action through its existing `action` prop.
+- Added a test verifying that an optional error action renders and invokes its callback when clicked.
+- Added a test verifying that no action button is rendered when no action is provided.
+- Preserved the existing production component and user-facing messages. No production component changes were required.
+- The optional action test verifies UI callback behavior only; it does not establish backend retry or recovery functionality.
+- The Verification dashboard section remains an informative empty state until approved verification records become available.
+
+### Automated verification
+
+The following checks passed on the local working tree:
+
+- `pnpm exec vitest run` — PASS (42 tests across 8 test files).
+- `pnpm exec vitest run src/components/dashboard-ui-states.test.tsx` — PASS (6 tests).
+- `pnpm lint` — PASS.
+- `pnpm exec tsc --noEmit` — PASS.
+- `pnpm build` — PASS.
+- `git diff --check` — PASS.
+
+Vitest emitted an informational jsdom environment performance notice. No test failures occurred.
+
+### API and recovery limitations
+
+- The API contract and base URLs still require Yousuf's approval.
+- Backend/runtime availability and behavior still require Rafi's confirmation.
+- No production API integration, backend retry, or real recovery workflow was introduced.
+- Synthetic experiment data remains separate from official competition results.
+
+### Git status
+
+Only `frontend/src/components/dashboard-ui-states.test.tsx` is modified for this review. The production UI-state component remains unchanged.
+
+The test and documentation changes have not been committed, pushed, or merged.

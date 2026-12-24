@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
 import {
   EmptyState,
   ErrorState,
@@ -11,8 +13,13 @@ describe("Dashboard UI states", () => {
   it("renders an accessible loading state", () => {
     render(<LoadingState label="Loading tasks" />);
 
-    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+
     expect(screen.getByText("Loading tasks")).toBeInTheDocument();
+
     expect(
       screen.getByText("Please wait while this information loads."),
     ).toBeInTheDocument();
@@ -31,9 +38,56 @@ describe("Dashboard UI states", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Unable to load data",
     );
+
     expect(screen.getByRole("alert")).toHaveTextContent(
       "The data source is unavailable.",
     );
+  });
+
+  it("renders and allows interaction with an optional error action", async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+
+    render(
+      <ErrorState
+        state={{
+          status: "error",
+          userMessage: "The data source is unavailable.",
+        }}
+        action={
+          <button type="button" onClick={onRetry}>
+            Try again
+          </button>
+        }
+      />,
+    );
+
+    const retryButton = screen.getByRole("button", {
+      name: "Try again",
+    });
+
+    expect(retryButton).toBeInTheDocument();
+
+    await user.click(retryButton);
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not render an action when none is provided", () => {
+    render(
+      <ErrorState
+        state={{
+          status: "error",
+          userMessage: "The data source is unavailable.",
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole("button", { name: "Try again" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders an informative empty state without a live announcement", () => {
@@ -53,7 +107,9 @@ describe("Dashboard UI states", () => {
       ),
     ).toBeInTheDocument();
 
-    expect(container.querySelector('[role="status"]')).not.toBeInTheDocument();
+    expect(
+      container.querySelector('[role="status"]'),
+    ).not.toBeInTheDocument();
   });
 
   it("renders a partial-data notice as a status message", () => {
@@ -70,6 +126,7 @@ describe("Dashboard UI states", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Some data may be missing",
     );
+
     expect(screen.getByRole("status")).toHaveTextContent(
       "Some records may be missing.",
     );
