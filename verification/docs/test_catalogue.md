@@ -86,3 +86,9 @@ Synthetic data only. Test IDs follow the same pattern as the 18 Dec catalogue.
 | Solution checks | T-SOL-01 to T-SOL-19 | Hard and soft constraints, bounds, objective, equality, tolerance edges, infeasible/unknown/timeout never PASS, invalid numbers, malformed input, inputs unchanged | normal, negative, boundary |
 | Solution properties | T-SOL-PROP-01, T-SOL-PROP-02 | Any feasible point passes, any c1 violation of 0.01 or more is caught | property |
 | Report | T-REP-01 to T-REP-09 | Required fields, unique run ids, stable hash, UTC time, repeatable report, counts, save and reload, odd input | normal, boundary |
+
+## Added 26 Dec 2026 (seeded-defect QA)
+
+| Group | IDs | What it covers | Type |
+|---|---|---|---|
+| QA run | T-QA-01 to T-QA-04 | Unique case ids, all planted mistakes caught, no false alarms, open failures match the report | regression |

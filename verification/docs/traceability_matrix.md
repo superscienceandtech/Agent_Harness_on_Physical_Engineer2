@@ -23,6 +23,7 @@ Check IDs: A = result checks, P = plan checks, S = solution checks.
 | VR-10 | Detect circular dependencies and never flag a valid shared dependency | P4 | `T_PLAN_08` to `T_PLAN_11`, `T_PLAN_17`, `T_PLAN_PROP_01`, `T_PLAN_PROP_02` | Critical |
 | VR-11 | Recompute every constraint, bound and objective of a solver answer. Never accept "infeasible", "unknown" or "timeout" as a PASS | S1 to S6 | `T_SOL_01` to `T_SOL_19`, `T_SOL_PROP_01`, `T_SOL_PROP_02` | Critical |
 | VR-12 | Produce a machine-readable report with run ID, input hash, checker version and timestamp | report.py | `T_REP_01` to `T_REP_09` | Medium |
+| VR-13 | Measure how many planted mistakes are caught, check for false alarms and record open failures | seeded-defect run (`qa/`) | `T_QA_01` to `T_QA_04` | High |
 
 ## Tolerances and assumptions
 
