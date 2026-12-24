@@ -49,14 +49,29 @@ test("experiment dashboard supports browser-level search, filtering, and paginat
     .getByRole("button", { name: "Clear experiment status" })
     .click();
 
-  await page.getByRole("button", { name: "Next page" }).click();
+  const pagination = page.getByRole("navigation", {
+    name: "Table pagination",
+  });
+
+  const nextPage = pagination.getByRole("button", {
+    name: "Next page",
+  });
+
+  const previousPage = pagination.getByRole("button", {
+    name: "Previous page",
+  });
+
+  await nextPage.click();
   await expect(page.getByText("Page 2 of 3")).toBeVisible();
 
-  await page.getByRole("button", { name: "Previous page" }).click();
+  await expect(previousPage).toBeEnabled();
+  await previousPage.scrollIntoViewIfNeeded();
+  await previousPage.click();
+
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
 
   // Changing a filter from another page resets pagination.
-  await page.getByRole("button", { name: "Next page" }).click();
+  await nextPage.click();
   await statusFilter.selectOption("failed");
 
   await expect(page.getByText("Page 1 of 1")).toBeVisible();
@@ -94,4 +109,51 @@ test("experiment table scrolls within its container on mobile", async ({
   );
 
   expect(documentWidth).toBeLessThanOrEqual(viewportWidth);
+});
+
+test("experiment dashboard displays both synthetic figures and their data summaries", async ({
+  page,
+}) => {
+  await page.goto("/experiments");
+
+  await expect(
+    page.getByRole("region", { name: "Synthetic experiment figures" }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByText(
+      "Synthetic demo data — not official competition results.",
+    ),
+  ).toBeVisible();
+
+  const statusFigure = page.getByRole("heading", {
+    level: 2,
+    name: "Experiment status distribution",
+  });
+
+  const durationFigure = page.getByRole("heading", {
+    level: 2,
+    name: "Experiment duration comparison",
+  });
+
+  await expect(statusFigure).toBeVisible();
+  await expect(durationFigure).toBeVisible();
+
+  await expect(
+    page.getByRole("img", {
+      name: /queued: 2, running: 2, completed: 4, failed: 2, cancelled: 2/i,
+    }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("img", {
+      name: /EXP-101/i,
+    }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByText(
+      /8 included; 4 unavailable or invalid duration values excluded/i,
+    ),
+  ).toBeVisible();
 });
