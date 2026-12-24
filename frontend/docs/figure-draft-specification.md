@@ -125,10 +125,18 @@ Before implementation:
 
 ## 7. Review checklist
 
-- [ ] Figure purpose and data fields reviewed.
-- [ ] Calculations checked against available fixture fields.
-- [ ] Synthetic-data limitations documented.
-- [ ] Figure placement documented.
-- [ ] Figure 3 implementation deferred until useful repeated groups exist.
-- [ ] Responsive and accessibility requirements documented.
-- [ ] API integration approval requirements documented.
+- [x] Figure purpose and data fields reviewed.
+- [x] Proposed calculation rules checked against available fixture fields.
+- [x] Synthetic-data limitations documented.
+- [x] Figure placement documented.
+- [x] Figure 3 implementation deferred until useful repeated groups exist.
+- [x] Responsive and accessibility requirements documented.
+- [x] API integration approval requirements documented.
+
+### Review scope and remaining work
+
+- Figure 1 is implemented and its status counts are covered by tests.
+- Figure 2 remains a proposed draft and is not implemented in the reviewed branch.
+- Figure 3 remains deferred because the current fixture has only singleton model and dataset groups.
+- Responsive tests, keyboard interaction checks, and a color-contrast review were performed. A complete accessibility audit is still pending.
+- Checking this list records specification review; it does not mean all proposed figures or live API integration are implemented or approved.
