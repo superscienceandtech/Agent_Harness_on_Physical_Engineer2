@@ -4,6 +4,35 @@
 **Milestone:** Frontend Foundation, 12–14 December 2026
 **Status:** Dashboard foundation completed and merged; backend/API integration remains pending approval.
 
+## Current status snapshot — 25 December 2026
+
+**Frontend verification status:** All current automated checks passed.
+
+### Latest verification
+
+- `pnpm test` — PASS (43 tests across 8 test files).
+- `pnpm e2e` — PASS (87/87 tests across Chromium, Firefox and WebKit, using the configured 4-worker run).
+- Serial Playwright regression run — PASS (87/87).
+- `pnpm lint` — PASS.
+- `pnpm exec tsc --noEmit` — PASS.
+- `pnpm build` — PASS; production routes generated successfully.
+
+### Documentation and configuration
+
+- `frontend/README.md` includes local setup, validation and focused-test commands.
+- `frontend/docs/figure-draft-specification.md` reflects the implemented synthetic status and duration figures and documents why Figure 3 remains deferred.
+- `docs/README.md` reflects the current repository documentation structure.
+- `frontend/next.config.ts` allows the `127.0.0.1` development origin used by the Playwright setup.
+
+### Remaining limitations and approval gates
+
+- Live API integration remains **PENDING** until Yousuf approves the API contract and base URLs and Rafi confirms backend/runtime behavior.
+- The dashboard remains disconnected from live backend data. Synthetic experiment fixtures are not official competition results.
+- A browser hydration warning was observed with an injected browser attribute. Browser-extension interference is suspected but not yet confirmed; do not change the application layout without reproducing the warning with extensions disabled.
+- Passing automated checks do not constitute API integration approval or external security certification.
+
+---
+
 ## Project overview
 
 PLE Vanguard is an engineering competition dashboard. This frontend milestone established the responsive Next.js App Router dashboard, navigation, reusable UI states, a provisional state model, and an unused backend-independent JSON transport. The dashboard remains disconnected from backend data. Unavailable values are shown as empty/unavailable states; no benchmark results or fabricated operational metrics are included.
