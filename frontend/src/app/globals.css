@@ -705,7 +705,7 @@ h4 { margin: 0 0 5px; color: #bec9cd; font-size: 10px; font-weight: 550; }
   border: 1px solid rgba(201, 167, 109, 0.35);
   border-radius: 10px;
   background: rgba(201, 167, 109, 0.08);
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 0.82rem;
   line-height: 1.5;
 }
@@ -713,7 +713,7 @@ h4 { margin: 0 0 5px; color: #bec9cd; font-size: 10px; font-weight: 550; }
 .figure-panel {
   min-width: 0;
   padding: 22px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
 }
@@ -733,7 +733,7 @@ h4 { margin: 0 0 5px; color: #bec9cd; font-size: 10px; font-weight: 550; }
 
 .figure-description,
 .figure-summary {
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 0.82rem;
   line-height: 1.6;
 }
@@ -745,7 +745,7 @@ h4 { margin: 0 0 5px; color: #bec9cd; font-size: 10px; font-weight: 550; }
 .figure-summary {
   margin: 20px 0 0;
   padding-top: 13px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
 }
 
 .figure-bars {
@@ -767,7 +767,7 @@ h4 { margin: 0 0 5px; color: #bec9cd; font-size: 10px; font-weight: 550; }
   flex-direction: column;
   gap: 3px;
   overflow-wrap: anywhere;
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 0.78rem;
 }
 
@@ -775,7 +775,7 @@ h4 { margin: 0 0 5px; color: #bec9cd; font-size: 10px; font-weight: 550; }
   height: 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--border);
+  background: var(--line);
 }
 
 .figure-bar-fill {
@@ -822,7 +822,7 @@ h4 { margin: 0 0 5px; color: #bec9cd; font-size: 10px; font-weight: 550; }
 
 .figure-empty {
   padding: 20px 0;
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 0.85rem;
 }
 
