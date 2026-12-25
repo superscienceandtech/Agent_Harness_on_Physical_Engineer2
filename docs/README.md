@@ -8,10 +8,12 @@ PLE Vanguard is a team project focused on building and evaluating an agent harne
 
 ```text
 Agent_Harness_on_Physical_Engineer2/
-├── docs/          # Project documentation, research and team records
-├── frontend/      # PLE Vanguard web interface
-├── verification/  # Verification strategy, checklists and evidence
-└── README.md
+├── docs/
+│   └── README.md  # Project documentation hub
+├── frontend/
+│   ├── README.md  # Frontend setup and development guide
+│   └── ...        # Next.js application and frontend documentation
+└── verification/  # Verification strategy, checklists and evidence
 ```
 
 For detailed documentation, start with the documentation hub under `docs/`.

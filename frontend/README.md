@@ -43,4 +43,24 @@ Do not add guessed endpoints or schemas. If synthetic fixtures are later used fo
 
 ## Run and validate locally
 
-From `frontend/`, run `pnpm dev` and open `http://localhost:3000`. Validate with `pnpm lint`, `pnpm exec tsc --noEmit`, and `pnpm build`.
+From `frontend/`, install dependencies and start the development server:
+
+    pnpm install
+    pnpm dev
+
+Open http://localhost:3000 in your browser.
+
+Run the available checks:
+
+    pnpm test
+    pnpm e2e
+    pnpm lint
+    pnpm exec tsc --noEmit
+    pnpm build
+
+For focused tests:
+
+    pnpm exec vitest run src/lib/api-client.test.ts
+    pnpm exec playwright test e2e/experiment-dashboard.spec.ts
+
+The experiment dashboard uses synthetic demo data, not official competition results. Live API integration remains pending the required API contract and backend/runtime approvals.

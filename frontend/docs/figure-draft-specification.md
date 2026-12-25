@@ -135,8 +135,9 @@ Before implementation:
 
 ### Review scope and remaining work
 
-- Figure 1 is implemented and its status counts are covered by tests.
-- Figure 2 remains a proposed draft and is not implemented in the reviewed branch.
+- Figure 1 — Experiment Status Distribution: implemented. Status counts are derived from the experiment records and covered by calculation tests.
+- Figure 2 — Experiment Duration Comparison: implemented. It includes finite, non-negative duration values, excludes missing or invalid values rather than treating them as zero, and reports included/excluded records.
+- Both implemented figures use synthetic experiment data and display a warning that the data is not official competition results.
 - Figure 3 remains deferred because the current fixture has only singleton model and dataset groups.
-- Responsive tests, keyboard interaction checks, and a color-contrast review were performed. A complete accessibility audit is still pending.
-- Checking this list records specification review; it does not mean all proposed figures or live API integration are implemented or approved.
+- Responsive tests and keyboard interaction checks have been performed. A complete accessibility audit, including a comprehensive color-contrast review, remains pending.
+- This review records the current implementation status; it does not mean that live API integration or official competition visualizations are implemented or approved.
