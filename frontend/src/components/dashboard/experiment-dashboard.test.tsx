@@ -6,6 +6,44 @@ import { ExperimentDashboard } from "@/components/dashboard/experiment-dashboard
 import { demoExperiments } from "@/data/demo-experiments";
 
 describe("ExperimentDashboard", () => {
+  it("uses unique table keys when experiment IDs are duplicated", () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+
+    try {
+      const duplicateExperiment = demoExperiments[0];
+      render(
+        <ExperimentDashboard
+          dataState={{
+            status: "success",
+            data: [
+              duplicateExperiment,
+              {
+                ...duplicateExperiment,
+                name: "Duplicate experiment row",
+              },
+            ],
+          }}
+        />,
+      );
+
+      expect(
+        screen.getByRole("table", { name: "Synthetic experiment list" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByText("EXP-101").length,
+      ).toBeGreaterThanOrEqual(2);
+      expect(
+        consoleError.mock.calls.some((args) =>
+          args.some((arg) => String(arg).includes("same key")),
+        ),
+      ).toBe(false);
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
   it("searches, filters, sorts, paginates, and opens details", async () => {
     const user = userEvent.setup();
     render(
@@ -22,13 +60,22 @@ describe("ExperimentDashboard", () => {
         name: "Experiment status distribution",
       }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Synthetic experiment duration analysis",
+      }),
+    ).toBeInTheDocument();
 
     const search = screen.getByRole("searchbox", {
       name: "Search experiments",
     });
     await user.type(search, "EXP-101");
-    expect(screen.getByText("EXP-101")).toBeInTheDocument();
-    expect(screen.queryByText("EXP-102")).not.toBeInTheDocument();
+    const table = screen.getByRole("table", {
+      name: "Synthetic experiment list",
+    });
+    expect(within(table).getByText("EXP-101")).toBeInTheDocument();
+    expect(within(table).queryByText("EXP-102")).not.toBeInTheDocument();
 
     await user.clear(search);
     await user.selectOptions(
@@ -36,7 +83,10 @@ describe("ExperimentDashboard", () => {
       "failed",
     );
     expect(screen.getAllByText("Failed").length).toBeGreaterThan(0);
-    expect(screen.queryByText("EXP-101")).not.toBeInTheDocument();
+    const filteredTable = screen.getByRole("table", {
+      name: "Synthetic experiment list",
+    });
+    expect(within(filteredTable).queryByText("EXP-101")).not.toBeInTheDocument();
 
     await user.click(
       screen.getByRole("button", { name: "Clear experiment status" }),
@@ -45,10 +95,10 @@ describe("ExperimentDashboard", () => {
       screen.getByRole("button", { name: "Sort by Experiment name" }),
     );
 
-    const table = screen.getByRole("table", {
+    const sortedTable = screen.getByRole("table", {
       name: "Synthetic experiment list",
     });
-    expect(within(table).getAllByRole("row")[1]).toHaveTextContent(
+    expect(within(sortedTable).getAllByRole("row")[1]).toHaveTextContent(
       "A/B comparison",
     );
 
@@ -189,5 +239,53 @@ describe("ExperimentDashboard", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Invalid experiment data",
     );
+
+    rerender(
+      <ExperimentDashboard
+        dataState={{
+          status: "success",
+          data: [
+            {
+              id: "EXP-INVALID-DURATION",
+              name: "Invalid duration",
+              status: "failed",
+              createdAt: "2026-11-02T09:15:00.000Z",
+              durationMs: "100",
+            },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Invalid experiment data",
+    );
+  });
+
+  it("renders a negative duration as invalid in the listing and details", async () => {
+    const user = userEvent.setup();
+    const negativeDuration = {
+      ...demoExperiments[0],
+      id: "EXP-NEGATIVE",
+      name: "Negative duration",
+      durationMs: -100,
+    };
+
+    render(
+      <ExperimentDashboard
+        dataState={{ status: "success", data: [negativeDuration] }}
+      />,
+    );
+
+    const table = screen.getByRole("table", {
+      name: "Synthetic experiment list",
+    });
+    expect(within(table).getByText("Invalid")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "View details for EXP-NEGATIVE",
+      }),
+    );
+    expect(screen.getByRole("dialog")).toHaveTextContent("Invalid");
   });
 });

@@ -149,4 +149,40 @@ The original PR #2 and #3 records above are preserved. Additional merge records 
 - **PR #4 — Dashboard UX refinements:** merge commit `b0c88230c8c69ffb6e4282eaa4a39eb8b0af2b40`.
 - **PR #5 — Experiment state alignment and accessibility:** merge commit `695a61988d9ad5ab4db6674da62fde6c46aa2f81`.
 
-**Next work:** review the draft figure specification in `docs/figure-draft-specification.md` and continue figure planning using synthetic fixture data only; obtain both API approvals before planning any live data integration.
+## Final synthetic frontend package (27 December 2026)
+
+The frontend now includes the completed Figure 1 status distribution and Figure 2 synthetic experiment duration analysis on `/experiments`. Both figures preserve the synthetic-data warning and use no live API or fabricated metrics.
+
+The reusable component package is exported through `src/components/index.ts`. Its components, props, synthetic data requirements, validation limitations, accessibility behavior, and test commands are documented in [`component-package.md`](component-package.md).
+
+Duration behavior is consistent across the duration figure, experiment table, and details dialog:
+
+- Finite non-negative values, including zero, are valid.
+- `null`, `undefined`, and missing properties are unavailable.
+- Negative numbers, NaN, Infinity, strings, booleans, objects, and arrays are invalid.
+- Milliseconds are converted to seconds and shown with one decimal place.
+
+The existing `isExperimentArray` boundary rejects unsupported runtime types and therefore prevents invalid string, boolean, object, or array records from reaching individual figure items. NaN and Infinity follow the same boundary. Negative finite numbers reach the dashboard and are displayed as invalid.
+
+No live API integration was added. Yousuf's API contract approval and Rafi's runtime/API confirmation remain unresolved prerequisites for future integration.
+
+**Final handoff:** use the synthetic fixture and documented component package, preserve the existing responsive and keyboard behavior, and obtain both API approvals before adding live data integration.
+
+## Final Member 09 frontend completion
+
+**Owner:** Reyad — Frontend Developer
+**Scope:** frontend repository-local UI completion and QA
+
+The completed synthetic experiment package is exposed through `src/components/index.ts`. Public component props, experiment types, dashboard state types, validation helpers, and duration helpers are available at package export boundaries or at the implementation paths documented in `docs/component-package.md`.
+
+Completed frontend surfaces:
+
+- `/` overview and unavailable live-data states
+- `/experiments` synthetic experiment dashboard
+- Search, status filtering, sorting, pagination, and empty-search feedback
+- Figure 1 status distribution
+- Figure 2 duration distribution with valid, unavailable, and invalid rules
+- Keyboard-contained details dialog with Escape handling and trigger-focus restoration
+- Responsive desktop, tablet, and mobile styles
+
+No live API or backend integration was added. Yousuf's API contract approval and Rafi's runtime/API confirmation remain required before any live data implementation.

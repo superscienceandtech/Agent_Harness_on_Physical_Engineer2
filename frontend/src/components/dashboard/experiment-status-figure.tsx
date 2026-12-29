@@ -3,7 +3,7 @@ import {
   type Experiment,
 } from "@/types/experiment";
 
-interface ExperimentStatusFigureProps {
+export interface ExperimentStatusFigureProps {
   experiments: readonly Experiment[];
 }
 

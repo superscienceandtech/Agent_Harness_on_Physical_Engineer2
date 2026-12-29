@@ -56,13 +56,24 @@ describe("DataTable", () => {
       within(table).getByRole("button", { name: "Sort by Name" }),
     );
 
+    expect(
+      within(table).getByRole("columnheader", { name: /Name/ }),
+    ).toHaveAttribute("aria-sort", "ascending");
+
     const firstDataRow = within(table).getAllByRole("row")[1];
     expect(firstDataRow).toHaveTextContent("Alpha");
+
+    await user.click(
+      within(table).getByRole("button", { name: "Sort by Name" }),
+    );
+    expect(
+      within(table).getByRole("columnheader", { name: /Name/ }),
+    ).toHaveAttribute("aria-sort", "descending");
 
     expect(screen.getByText("Page 1 of 2")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Next page" }));
     expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
-    expect(screen.getByText("Gamma")).toBeInTheDocument();
+    expect(screen.getByText("Alpha")).toBeInTheDocument();
   });
 
   it("renders a helpful empty state and action", () => {
@@ -80,5 +91,105 @@ describe("DataTable", () => {
     expect(screen.getByText("Nothing here")).toBeInTheDocument();
     expect(screen.getByText("Change the filters.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reset" })).toBeInTheDocument();
+  });
+
+  it("keeps unavailable values last in both sort directions", async () => {
+    const user = userEvent.setup();
+    interface NullableRow {
+      id: string;
+      value: number | null;
+    }
+    const nullableRows: readonly NullableRow[] = [
+      { id: "null", value: null },
+      { id: "one", value: 1 },
+      { id: "two", value: 2 },
+    ];
+    const nullableColumns: readonly DataTableColumn<NullableRow>[] = [
+      {
+        id: "value",
+        header: "Value",
+        accessor: (row) => row.value,
+        sortable: true,
+      },
+    ];
+
+    render(
+      <DataTable
+        columns={nullableColumns}
+        data={nullableRows}
+        getRowKey={(row) => row.id}
+      />,
+    );
+
+    const table = screen.getByRole("table");
+    const sortButton = within(table).getByRole("button", {
+      name: "Sort by Value",
+    });
+
+    await user.click(sortButton);
+    expect(within(table).getAllByRole("row")[3]).toHaveTextContent(
+      "Unavailable",
+    );
+
+    await user.click(sortButton);
+    expect(within(table).getAllByRole("row")[3]).toHaveTextContent(
+      "Unavailable",
+    );
+  });
+
+  it("resets pagination when data shrinks, grows, or page size changes", async () => {
+    const user = userEvent.setup();
+    const shrinkRows = rows.slice(0, 1);
+    const growRows = [
+      ...rows,
+      { id: "R-4", name: "Delta", score: 4 },
+      { id: "R-5", name: "Epsilon", score: 5 },
+    ];
+
+    const { rerender } = render(
+      <DataTable
+        columns={columns}
+        data={growRows}
+        getRowKey={(row) => row.id}
+        pageSize={2}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Page 3 of 3")).toBeInTheDocument();
+
+    rerender(
+      <DataTable
+        columns={columns}
+        data={shrinkRows}
+        getRowKey={(row) => row.id}
+        pageSize={2}
+      />,
+    );
+    expect(screen.getByText("Page 1 of 1")).toBeInTheDocument();
+
+    rerender(
+      <DataTable
+        columns={columns}
+        data={growRows}
+        getRowKey={(row) => row.id}
+        pageSize={2}
+      />,
+    );
+    expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+
+    rerender(
+      <DataTable
+        columns={columns}
+        data={growRows}
+        getRowKey={(row) => row.id}
+        pageSize={1}
+      />,
+    );
+    expect(screen.getByText("Page 1 of 5")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Page 2 of 5")).toBeInTheDocument();
   });
 });

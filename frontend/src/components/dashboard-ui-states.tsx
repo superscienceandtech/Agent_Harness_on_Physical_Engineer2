@@ -4,7 +4,24 @@ import type { DashboardDataState } from "@/lib/dashboard-state";
 type ErrorDashboardState = Extract<DashboardDataState<unknown>, { status: "error" }>;
 type PartialDashboardState = Extract<DashboardDataState<unknown>, { status: "partial" }>;
 
-export function LoadingState({ label = "Loading data" }: { label?: string }) {
+export interface LoadingStateProps {
+  label?: string;
+}
+
+export interface ErrorStateProps {
+  state: ErrorDashboardState;
+}
+
+export interface EmptyStateProps {
+  title: string;
+  children: ReactNode;
+}
+
+export interface PartialDataNoticeProps {
+  state: PartialDashboardState;
+}
+
+export function LoadingState({ label = "Loading data" }: LoadingStateProps) {
   return (
     <div
       className="empty-state dashboard-state dashboard-state-loading"
@@ -19,7 +36,7 @@ export function LoadingState({ label = "Loading data" }: { label?: string }) {
   );
 }
 
-export function ErrorState({ state }: { state: ErrorDashboardState }) {
+export function ErrorState({ state }: ErrorStateProps) {
   return (
     <div className="empty-state dashboard-state dashboard-state-error" role="alert">
       <span className="dashboard-state-mark" aria-hidden="true">!</span>
@@ -32,10 +49,7 @@ export function ErrorState({ state }: { state: ErrorDashboardState }) {
 export function EmptyState({
   title,
   children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+}: EmptyStateProps) {
   return (
     <div className="empty-state" role="status">
       <span className="empty-mark" aria-hidden="true">—</span>
@@ -45,7 +59,7 @@ export function EmptyState({
   );
 }
 
-export function PartialDataNotice({ state }: { state: PartialDashboardState }) {
+export function PartialDataNotice({ state }: PartialDataNoticeProps) {
   return (
     <div
       className="empty-state dashboard-state dashboard-state-partial"

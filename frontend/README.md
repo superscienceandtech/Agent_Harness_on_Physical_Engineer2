@@ -44,3 +44,18 @@ Do not add guessed endpoints or schemas. If synthetic fixtures are later used fo
 ## Run and validate locally
 
 From `frontend/`, run `pnpm dev` and open `http://localhost:3000`. Validate with `pnpm lint`, `pnpm exec tsc --noEmit`, and `pnpm build`.
+
+The synthetic `/experiments` route also has Vitest and Chromium Playwright coverage. Run `pnpm test` and `pnpm exec playwright test --project=chromium`.
+
+Reusable component exports and implementation guidance are documented in [`docs/component-package.md`](docs/component-package.md). Component-package documentation includes synthetic-only limitations and duration validation behavior.
+
+## Routes
+
+- `/` — engineering overview with explicitly unavailable live-data states.
+- `/experiments` — synthetic-only experiment dashboard. It includes search, status filtering, sorting, pagination, status and duration summaries, and an accessible details dialog.
+
+The `/experiments` route and duration/status figures preserve the warning:
+
+`SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS`
+
+Do not replace this fixture with benchmark or operational results until the API contract and runtime integration are approved.

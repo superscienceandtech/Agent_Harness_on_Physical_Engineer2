@@ -15,13 +15,28 @@ test("experiment dashboard loads and filters records", async ({ page }) => {
       name: "Experiment status distribution",
     }),
   ).toBeVisible();
+  const durationRegion = page.getByRole("region", {
+    name: "Synthetic experiment duration analysis",
+  });
   await expect(
-    page.getByText(
+    durationRegion.getByText(
       "SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS",
     ),
   ).toBeVisible();
   await expect(
     page.getByRole("list", { name: "Status counts" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "Synthetic experiment duration analysis",
+    }),
+  ).toBeVisible();
+  await expect(
+    durationRegion.getByText("184.2s", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Experiment durations" }),
   ).toBeVisible();
 
   const search = page.getByRole("searchbox", {
@@ -51,6 +66,24 @@ test("experiment dashboard loads and filters records", async ({ page }) => {
   await page
     .getByRole("button", { name: "Clear experiment status" })
     .click();
+  await page
+    .getByRole("button", { name: "Sort by Experiment name" })
+    .click();
+  await expect(
+    table.getByRole("columnheader", { name: /Experiment name/ }),
+  ).toHaveAttribute("aria-sort", "ascending");
+  await expect(table.getByRole("row").nth(1)).toContainText(
+    "A/B comparison",
+  );
+  await page
+    .getByRole("button", { name: "Sort by Experiment name" })
+    .click();
+  await expect(
+    table.getByRole("columnheader", { name: /Experiment name/ }),
+  ).toHaveAttribute("aria-sort", "descending");
+  await expect(table.getByRole("row").nth(1)).toContainText(
+    "Vision baseline",
+  );
   await page.getByRole("button", { name: "Next page" }).click();
   await expect(page.getByText("Page 2 of 3")).toBeVisible();
 
@@ -121,7 +154,16 @@ test("experiment dashboard remains usable at a mobile viewport", async ({
     }),
   ).toBeVisible();
   await expect(
-    page.getByText(
+    page.getByRole("heading", {
+      level: 2,
+      name: "Synthetic experiment duration analysis",
+    }),
+  ).toBeVisible();
+  const durationRegion = page.getByRole("region", {
+    name: "Synthetic experiment duration analysis",
+  });
+  await expect(
+    durationRegion.getByText(
       "SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS",
     ),
   ).toBeVisible();

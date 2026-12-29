@@ -12,6 +12,8 @@ import { MetricCard } from "@/components/dashboard/metric-card";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { ExperimentStatusFigure } from "@/components/dashboard/experiment-status-figure";
+import { ExperimentDurationFigure } from "@/components/dashboard/experiment-duration-figure";
+import { formatExperimentDurationValue } from "@/lib/experiment-duration";
 import type { DashboardDataState } from "@/lib/dashboard-state";
 import { isExperimentArray } from "@/lib/experiment-validation";
 import {
@@ -20,7 +22,7 @@ import {
   type ExperimentStatusFilter,
 } from "@/types/experiment";
 
-interface ExperimentDashboardProps {
+export interface ExperimentDashboardProps {
   dataState: DashboardDataState<unknown>;
   onRetry?: () => void;
 }
@@ -56,14 +58,6 @@ function formatDate(value: string): string {
     : date.toLocaleDateString(undefined, {
         dateStyle: "medium",
       });
-}
-
-function formatDuration(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) {
-    return "Unavailable";
-  }
-
-  return `${(value / 1000).toFixed(1)}s`;
 }
 
 function validateState(dataState: DashboardDataState<unknown>): ValidatedState {
@@ -193,7 +187,7 @@ export function ExperimentDashboard({
         header: "Duration",
         accessor: (experiment) => experiment.durationMs ?? null,
         render: (experiment) =>
-          formatDuration(experiment.durationMs),
+          formatExperimentDurationValue(experiment.durationMs),
         sortable: true,
       },
       {
@@ -330,6 +324,7 @@ export function ExperimentDashboard({
         </section>
 
         <ExperimentStatusFigure experiments={experiments} />
+        <ExperimentDurationFigure experiments={experiments} />
 
         <section className="experiment-table-section" aria-labelledby="experiment-table-title">
           <div className="section-heading">
