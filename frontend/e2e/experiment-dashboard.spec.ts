@@ -1,9 +1,53 @@
 import { expect, test } from "@playwright/test";
 
-test("experiment dashboard supports browser-level search, filtering, and pagination", async ({
+test("experiment dashboard supports figures, search, filtering, sorting, and pagination", async ({
   page,
 }) => {
   await page.goto("/experiments");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Experiment dashboard." }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByText("SYNTHETIC DEMO DATA", { exact: true }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "Experiment status distribution",
+    }),
+  ).toBeVisible();
+
+  const durationRegion = page.getByRole("region", {
+    name: "Synthetic experiment duration analysis",
+  });
+
+  await expect(
+    durationRegion.getByText(
+      "SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS",
+    ),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("list", { name: "Status counts" }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "Synthetic experiment duration analysis",
+    }),
+  ).toBeVisible();
+
+  await expect(
+    durationRegion.getByText("184.2s", { exact: true }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("list", { name: "Experiment durations" }),
+  ).toBeVisible();
 
   const search = page.getByRole("searchbox", {
     name: "Search experiments",
@@ -19,11 +63,9 @@ test("experiment dashboard supports browser-level search, filtering, and paginat
   await expect(statusFilter).toBeVisible();
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
 
-  // Search for a specific experiment using sequential keyboard input.
   await search.click();
   await search.pressSequentially("EXP-101");
 
-  // Confirm React state has updated before checking filtered rows.
   await expect(
     page.getByRole("button", { name: "Clear search experiments" }),
   ).toBeVisible();
@@ -32,7 +74,6 @@ test("experiment dashboard supports browser-level search, filtering, and paginat
   await expect(table.getByText("EXP-102")).toHaveCount(0);
   await expect(page.getByText("Page 1 of 1")).toBeVisible();
 
-  // Clear search and filter by status.
   await page
     .getByRole("button", { name: "Clear search experiments" })
     .click();
@@ -44,10 +85,33 @@ test("experiment dashboard supports browser-level search, filtering, and paginat
   await expect(table.getByText("EXP-101")).toHaveCount(0);
   await expect(page.getByText("Page 1 of 1")).toBeVisible();
 
-  // Clear filter and verify pagination in both directions.
   await page
     .getByRole("button", { name: "Clear experiment status" })
     .click();
+
+  await page
+    .getByRole("button", { name: "Sort by Experiment name" })
+    .click();
+
+  await expect(
+    table.getByRole("columnheader", { name: /Experiment name/ }),
+  ).toHaveAttribute("aria-sort", "ascending");
+
+  await expect(table.getByRole("row").nth(1)).toContainText(
+    "A/B comparison",
+  );
+
+  await page
+    .getByRole("button", { name: "Sort by Experiment name" })
+    .click();
+
+  await expect(
+    table.getByRole("columnheader", { name: /Experiment name/ }),
+  ).toHaveAttribute("aria-sort", "descending");
+
+  await expect(table.getByRole("row").nth(1)).toContainText(
+    "Vision baseline",
+  );
 
   const pagination = page.getByRole("navigation", {
     name: "Table pagination",
@@ -56,7 +120,6 @@ test("experiment dashboard supports browser-level search, filtering, and paginat
   const nextPage = pagination.getByRole("button", {
     name: "Next page",
   });
-
   const previousPage = pagination.getByRole("button", {
     name: "Previous page",
   });
@@ -70,14 +133,49 @@ test("experiment dashboard supports browser-level search, filtering, and paginat
 
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
 
-  // Changing a filter from another page resets pagination.
   await nextPage.click();
   await statusFilter.selectOption("failed");
 
   await expect(page.getByText("Page 1 of 1")).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Clear experiment status" })
+    .click();
+
+  await nextPage.click();
+  await search.fill("EXP-101");
+
+  await expect(page.getByText("Page 1 of 1")).toBeVisible();
 });
 
-test("experiment table scrolls within its container on mobile", async ({
+test("experiment details dialog contains keyboard focus", async ({ page }) => {
+  await page.goto("/experiments");
+
+  const trigger = page.getByRole("button", {
+    name: "View details for EXP-101",
+  });
+  await trigger.click();
+
+  const dialog = page.getByRole("dialog", { name: "Vision baseline" });
+  const closeButton = dialog.getByRole("button", {
+    name: "Close experiment details",
+  });
+
+  await expect(dialog).toBeVisible();
+  await expect(closeButton).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(closeButton).toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(closeButton).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("experiment dashboard remains usable without mobile page overflow", async ({
   page,
 }) => {
   const viewportWidth = 390;
@@ -85,13 +183,47 @@ test("experiment table scrolls within its container on mobile", async ({
   await page.setViewportSize({ width: viewportWidth, height: 844 });
   await page.goto("/experiments");
 
+  const search = page.getByRole("searchbox", {
+    name: "Search experiments",
+  });
+  const statusFilter = page.getByRole("combobox", {
+    name: "Experiment status",
+  });
   const table = page.getByRole("table", {
     name: "Synthetic experiment list",
   });
   const scrollContainer = page.locator(".table-scroll");
 
+  await expect(search).toBeVisible();
+  await expect(statusFilter).toBeVisible();
   await expect(table).toBeVisible();
   await expect(scrollContainer).toBeVisible();
+
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "Experiment status distribution",
+    }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "Synthetic experiment duration analysis",
+    }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("region", {
+      name: "Synthetic experiment duration analysis",
+    }).getByText(
+      "SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS",
+    ),
+  ).toBeVisible();
+
+  await search.fill("EXP-101");
+  await statusFilter.selectOption("completed");
+  await expect(table.getByText("EXP-101")).toBeVisible();
 
   const dimensions = await scrollContainer.evaluate((element) => ({
     clientWidth: element.clientWidth,
@@ -99,9 +231,7 @@ test("experiment table scrolls within its container on mobile", async ({
     overflowX: getComputedStyle(element).overflowX,
   }));
 
-  expect(dimensions.scrollWidth).toBeGreaterThan(
-    dimensions.clientWidth,
-  );
+  expect(dimensions.scrollWidth).toBeGreaterThan(dimensions.clientWidth);
   expect(dimensions.overflowX).toBe("auto");
 
   const documentWidth = await page.evaluate(
@@ -109,51 +239,4 @@ test("experiment table scrolls within its container on mobile", async ({
   );
 
   expect(documentWidth).toBeLessThanOrEqual(viewportWidth);
-});
-
-test("experiment dashboard displays both synthetic figures and their data summaries", async ({
-  page,
-}) => {
-  await page.goto("/experiments");
-
-  await expect(
-    page.getByRole("region", { name: "Synthetic experiment figures" }),
-  ).toBeVisible();
-
-  await expect(
-    page.getByText(
-      "Synthetic demo data — not official competition results.",
-    ),
-  ).toBeVisible();
-
-  const statusFigure = page.getByRole("heading", {
-    level: 2,
-    name: "Experiment status distribution",
-  });
-
-  const durationFigure = page.getByRole("heading", {
-    level: 2,
-    name: "Experiment duration comparison",
-  });
-
-  await expect(statusFigure).toBeVisible();
-  await expect(durationFigure).toBeVisible();
-
-  await expect(
-    page.getByRole("img", {
-      name: /queued: 2, running: 2, completed: 4, failed: 2, cancelled: 2/i,
-    }),
-  ).toBeVisible();
-
-  await expect(
-    page.getByRole("img", {
-      name: /EXP-101/i,
-    }),
-  ).toBeVisible();
-
-  await expect(
-    page.getByText(
-      /8 included; 4 unavailable or invalid duration values excluded/i,
-    ),
-  ).toBeVisible();
 });

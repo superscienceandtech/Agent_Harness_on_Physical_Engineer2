@@ -847,3 +847,43 @@ The two documentation files and their original handover entry were committed as 
 - Backend/proxy behavior could not be verified without an approved API contract and available runtime.
 - No endpoint, DTO, authentication behavior or production integration was introduced.
 - The API client remains disconnected from the production dashboard.
+
+## Synthetic Figure & Reusable Component Package Update (27 December 2026)
+
+The synthetic experiment dashboard includes two figures on `/experiments`:
+
+1. **Figure 01 — Experiment Status Distribution**
+   - Displays counts for queued, running, completed, failed, and cancelled records.
+   - Uses the validated synthetic experiment dataset.
+
+2. **Figure 02 — Experiment Duration Analysis**
+   - Displays finite, non-negative duration values.
+   - Distinguishes valid, unavailable, and invalid duration values.
+   - Missing and null durations are unavailable, not zero.
+   - Milliseconds are converted to seconds and displayed to one decimal place.
+
+The reusable component package is exported through `src/components/index.ts`.
+Its component props, experiment types, validation behavior, accessibility
+considerations, and usage guidance are documented in
+[`component-package.md`](component-package.md).
+
+Both figures retain the warning:
+
+`SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS`
+
+No live API integration or official competition metrics are introduced by
+these figures. Yousuf's API contract approval and Rafi's backend/runtime
+confirmation remain required before live data integration.
+
+### Duration validation rules
+
+- Finite non-negative numbers, including zero, are valid.
+- `null`, `undefined`, and missing values are unavailable.
+- Negative numbers and unsupported values are invalid.
+- Invalid or unavailable durations must not be represented as zero.
+
+### Integration review status
+
+The figure and component changes are being reviewed in an isolated integration
+worktree. Their presence here does not mean the integration has been merged
+into `main`, committed, or pushed.

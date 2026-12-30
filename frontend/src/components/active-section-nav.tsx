@@ -17,7 +17,7 @@ type SectionVisibility = {
   top: number;
 };
 
-export default function ActiveSectionNav() {
+export function ActiveSectionNav() {
   const [activeSection, setActiveSection] = useState("overview");
   const navigatedSection = useRef<string | null>(null);
 
@@ -263,3 +263,5 @@ export default function ActiveSectionNav() {
     </nav>
   );
 }
+
+export default ActiveSectionNav;

@@ -1,8 +1,9 @@
 import { useEffect, useRef, type MouseEvent, type RefObject } from "react";
 import { StatusBadge } from "@/components/dashboard/status-badge";
+import { formatExperimentDurationValue } from "@/lib/experiment-duration";
 import type { Experiment } from "@/types/experiment";
 
-interface ExperimentDetailsProps {
+export interface ExperimentDetailsProps {
   experiment: Experiment;
   onClose: () => void;
   returnFocusRef: RefObject<HTMLButtonElement | null>;
@@ -18,14 +19,6 @@ function formatDate(value: string): string {
       });
 }
 
-function formatDuration(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) {
-    return "Unavailable";
-  }
-
-  return `${(value / 1000).toFixed(1)} seconds`;
-}
-
 export function ExperimentDetails({
   experiment,
   onClose,
@@ -36,6 +29,8 @@ export function ExperimentDetails({
 
   useEffect(() => {
     const returnFocusElement = returnFocusRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -83,6 +78,7 @@ export function ExperimentDetails({
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
       returnFocusElement?.focus();
     };
   }, [onClose, returnFocusRef]);
@@ -138,7 +134,12 @@ export function ExperimentDetails({
           </div>
           <div>
             <dt>Duration</dt>
-            <dd>{formatDuration(experiment.durationMs)}</dd>
+            <dd>
+              {experiment.durationMs === null ||
+              experiment.durationMs === undefined
+                ? "Unavailable"
+                : formatExperimentDurationValue(experiment.durationMs)}
+            </dd>
           </div>
           <div>
             <dt>Model</dt>
