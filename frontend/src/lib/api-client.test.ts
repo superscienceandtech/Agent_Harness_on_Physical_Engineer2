@@ -225,4 +225,29 @@ describe("createApiClient", () => {
 
     expect(mockFetch).not.toHaveBeenCalled();
   });
+
+  it("sends a dummy API key in the authorization header", async () => {
+    const dummyApiKey = process.env.PLE_TEST_API_KEY;
+
+    expect(dummyApiKey).toBeTruthy();
+
+    mockFetch.mockResolvedValue(
+      new Response(JSON.stringify({ ok: true }), { status: 200 }),
+    );
+
+    const client = createApiClient(BASE_URL);
+
+    await client.requestJson("mock-test", {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${dummyApiKey}`,
+      },
+    });
+
+    const request = mockFetch.mock.calls[0][0] as Request;
+
+    expect(request.headers.get("Authorization")).toBe(
+      `Bearer ${dummyApiKey}`,
+    );
+  });
 });
