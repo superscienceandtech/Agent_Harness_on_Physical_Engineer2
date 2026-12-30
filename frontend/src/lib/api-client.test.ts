@@ -227,7 +227,7 @@ describe("createApiClient", () => {
   });
 
   it("sends a dummy API key in the authorization header", async () => {
-    const dummyApiKey = process.env.PLE_TEST_API_KEY;
+    const dummyApiKey = "ple_test_dummy_key_for_unit_test";
 
     expect(dummyApiKey).toBeTruthy();
 
