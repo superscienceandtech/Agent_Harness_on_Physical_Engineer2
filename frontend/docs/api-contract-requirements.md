@@ -1,65 +1,35 @@
-﻿# API contract requirements
+# Frontend and Backend Integration Architecture
 
-**Status: PENDING — No endpoint, DTO, or response schema is approved yet.** Do not implement API calls or connect the dashboard until Yousuf and Rafi confirm the items below. Every contract detail in this document is unconfirmed.
+**Status: NOT APPLICABLE — The frontend does not integrate directly with a backend HTTP API.**
 
-## API ownership and base URL
+## Backend communication
 
-- **PENDING — Yousuf:** Confirm the API contract owner and approve the base URL for each environment (development, staging, production).
-- **PENDING — Yousuf and Rafi:** Confirm whether the frontend calls the API from the browser or through a server-only Next.js boundary, including any proxy requirement.
-- **PENDING — Yousuf:** Confirm API versioning and how breaking contract changes will be communicated.
+- The backend exposes a WebSocket server bound to `0.0.0.0:$PORT`.
+- Only the official evaluator communicates with this WebSocket server.
+- The frontend does not call the backend WebSocket server directly.
+- No frontend HTTP base URL, REST endpoint, DTO, CORS configuration, or backend API authentication is required.
 
-## Authentication and environment configuration
+## Model API credentials
 
-- **PENDING — Yousuf and Rafi:** Specify the authentication method, token acquisition/refresh behavior, and required scopes or roles.
-- **PENDING — Yousuf:** Approve environment variable names and identify which values are public versus server-only. Do not place secrets in client-visible variables.
-- **PENDING — Rafi:** Confirm any session, CORS, or runtime constraints affecting frontend requests.
+- The model API credential is configured through the `model_api` section of `submission.yaml`.
+- The evaluator proxy handles the model API credential and related communication.
+- Never place model API credentials in frontend code, browser environment variables, committed files, screenshots, or public documentation.
+- Never share credentials in chat or commit them to the repository.
 
-## Endpoints and HTTP methods
+## Frontend data policy
 
-- **PENDING — Yousuf and Rafi:** Provide approved paths and HTTP methods for tasks, runs, evaluations, failures, artifacts, logs, and verification.
-- **PENDING — Yousuf:** Specify query/path parameters, filters, sorting, and any required headers for each operation.
-- **PENDING — Rafi:** Confirm which resources and operations are actually implemented and available in each environment.
+- The dashboard remains disconnected from official evaluator results unless an approved data-delivery mechanism is introduced.
+- The `/experiments` dashboard may use synthetic fixtures for UI development and testing.
+- Synthetic content must remain visibly labelled:
 
-## Request and response schemas
+  `SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS`
 
-- **PENDING — Yousuf:** Provide versioned request, success-response, and error-response schemas for each approved operation.
-- **PENDING — Yousuf and Rafi:** Confirm stable identifiers and relationships among task, run, model, evaluation, failure, artifact, and verification records.
-- **PENDING — Rafi:** Confirm field availability, nullability, units, numeric precision, timestamp format/time zone, and when fields are populated.
-- **PENDING — Yousuf:** Confirm how schema changes and unknown fields should be handled by clients.
+- Never present synthetic fixtures as official competition results.
+- Use only Tayef's verified evaluator data in the final write-up and official demo.
+- Do not invent or infer official evaluation results.
 
-## Task and run status vocabulary
+## Scope and future changes
 
-- **PENDING — Rafi:** List every task and run status, its meaning, and allowed transitions, including terminal and retryable states.
-- **PENDING — Yousuf:** Confirm the canonical values and whether status values are case-sensitive or extensible.
-- **PENDING — Yousuf and Rafi:** Define how queued, running, cancelled, timed-out, and partially completed work is represented, if supported.
-
-## Evaluation and failure data
-
-- **PENDING — Rafi:** Confirm evaluation result fields, score scales/directions, aggregation rules, and when results are considered final.
-- **PENDING — Rafi:** Define failure categories, severity, retryability, and links to the corresponding task/run.
-- **PENDING — Yousuf and Rafi:** Confirm availability and units for runtime/latency, input/output tokens, token cost, and model ID; identify which values may be absent.
-- **PENDING — Yousuf:** Confirm verification status vocabulary and how verification evidence is referenced.
-
-## Artifact and log access
-
-- **PENDING — Rafi:** Specify how artifact and log references are returned and accessed, including authorization requirements.
-- **PENDING — Rafi:** Confirm URL lifetime, size/type limits, download or streaming behavior, and availability guarantees.
-- **PENDING — Yousuf and Rafi:** Define redaction rules and confirm whether artifact/log content may be rendered or downloaded by dashboard users.
-
-## Pagination, retries, and error handling
-
-- **PENDING — Yousuf:** Specify pagination mechanism, page limits, continuation tokens, and total-count behavior.
-- **PENDING — Yousuf and Rafi:** Define rate limits, retryable responses, backoff guidance, request timeouts, and idempotency expectations.
-- **PENDING — Yousuf:** Provide the error envelope and stable error codes, including authentication, validation, unavailable service, and partial failure cases.
-- **PENDING — Yousuf and Rafi:** Confirm how the frontend should distinguish empty results from unavailable or incomplete data.
-
-## Data refresh and update behavior
-
-- **PENDING — Rafi:** Confirm whether updates are polling-based, event-driven, or available only on manual refresh; do not assume a mechanism.
-- **PENDING — Yousuf and Rafi:** If polling or events are supported, specify cadence, subscription/auth requirements, ordering, deduplication, and disconnect recovery.
-- **PENDING — Yousuf:** Define cache/freshness expectations and whether stale data may be shown while refreshing.
-- **PENDING — Rafi:** Confirm expected update latency and behavior when a task or run changes state during a dashboard session.
-
-## Integration gate
-
-API integration can begin only after Yousuf approves the API contract and Rafi confirms backend/runtime availability and behavior. Record the agreed contract and version before adding frontend endpoints, DTOs, or response types. Until then, keep the dashboard disconnected and do not represent synthetic values as real results.
+- Do not implement a frontend HTTP API client, API key authentication, or REST endpoints for the current backend architecture.
+- Revisit this document only if the team formally approves a different frontend data-delivery architecture.
+- Any future integration must document its approved data source, ownership, security requirements, and contract before implementation.

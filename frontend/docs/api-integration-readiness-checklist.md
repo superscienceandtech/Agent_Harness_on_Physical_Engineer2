@@ -1,74 +1,53 @@
-# API Integration Readiness Checklist
+# Frontend Integration Readiness Checklist
 
-**Status:** BLOCKED — API approval and runtime confirmation pending
+**Status:** NOT APPLICABLE — No direct frontend-to-backend HTTP integration.
 **Owner:** Frontend Lead
-**Reviewed:** 24 December 2026
+**Reviewed:** 1 January 2027
 
-## 1. Approval Gate
+## 1. Confirmed Architecture
 
-- [ ] Yousuf approves the API contract.
-- [ ] Yousuf approves development, staging and production base URLs.
-- [ ] Rafi confirms backend/runtime availability.
-- [ ] Rafi confirms actual API behavior and available resources.
-- [ ] Browser or server-side integration boundary is confirmed.
-- [ ] Authentication and environment configuration are approved.
+- [x] Backend runs a WebSocket server.
+- [x] Only the official evaluator communicates with the backend WebSocket server.
+- [x] Frontend does not directly connect to the backend WebSocket server.
+- [x] No frontend REST API integration is required.
+- [x] No frontend backend API key or HTTP authentication is required.
+- [x] Model API credentials are configured through `submission.yaml` under `model_api` and handled through the evaluator proxy.
 
-## 2. Frontend Preparation
+## 2. Frontend Readiness
 
-- [x] Backend-independent JSON transport helper exists.
-- [x] Provisional DashboardDataState model exists.
+- [x] Dashboard UI and reusable components are implemented.
 - [x] Loading, error, empty and partial UI states exist.
-- [x] Safe API transport error categories exist.
-- [x] AbortSignal support exists.
-- [ ] Approved API response schemas are available.
-- [ ] Runtime response validation is implemented against approved schemas.
-- [ ] Dashboard data adapter is connected to approved API operations.
+- [x] Synthetic experiment dashboard is available for development and demonstration.
+- [x] Synthetic dashboard data is visibly distinguished from official results.
+- [ ] Dashboard connected to verified official evaluator data.
 
-## 3. Resource Readiness
+The unchecked item requires an approved data-delivery mechanism and verified evaluator data. It is not a pending HTTP API task.
 
-The following dashboard resources need confirmed API contracts:
+## 3. Synthetic Data and Official Results
 
-- [ ] Tasks
-- [ ] Runs and progress
-- [ ] Evaluation results
-- [ ] Failure records
-- [ ] Artifacts and logs
-- [ ] Verification records
+- [x] Synthetic fixtures are used only for UI development and testing.
+- [x] Synthetic content must display:
 
-Do not assume endpoint paths, HTTP methods, DTOs or field names.
+  `SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS`
 
-## 4. Integration QA
+- [x] Synthetic fixtures must never be presented as official competition results.
+- [ ] Tayef's verified evaluator data is available for the final write-up and official demo.
 
-After API approval:
+Use only verified evaluator data for official results. Never invent or infer results.
 
-- [ ] Test successful responses.
-- [ ] Test empty responses.
-- [ ] Test partial or incomplete data.
-- [ ] Test invalid response payloads.
-- [ ] Test HTTP and network errors.
-- [ ] Test request cancellation and timeout behavior.
-- [ ] Test authentication and authorization failures.
-- [ ] Test retry behavior according to the approved contract.
-- [ ] Verify that synthetic data is never presented as official results.
+## 4. Credential Safety
 
-## 5. Completion Criteria
+- [x] No model API credential is stored in frontend code.
+- [x] No model API credential is committed to the repository.
+- [x] No model API credential is exposed in browser-visible environment variables.
+- [x] Model API credentials remain within the evaluator proxy configuration.
 
-API integration can be marked complete only when:
+## 5. Current Decision
 
-1. Both required approvals are recorded.
-2. Approved contracts and environment configuration are documented.
-3. Dashboard data is connected to the approved API.
-4. Runtime response validation is implemented.
-5. Integration tests pass.
-6. No synthetic demo data is represented as official competition data.
+**Direct frontend HTTP API integration: NOT APPLICABLE.**
 
-## 6. Current Decision
+The backend is evaluator-facing and WebSocket-based. The frontend remains a separate dashboard and does not need a REST API client, HTTP authentication, endpoint definitions, or backend DTO integration under the current architecture.
 
-**Live integration: NOT STARTED.**
+Any future change to this architecture must be formally approved and documented before implementation.
 
-The existing API client is a transport helper, not a connected
-production integration. Continue frontend preparation without inventing
-API contracts or backend behavior.
-
-See [API Contract Requirements](api-contract-requirements.md)
-for the detailed pending questions and approval requirements.
+See [Frontend and Backend Integration Architecture](api-contract-requirements.md).

@@ -291,7 +291,7 @@ export function ExperimentDashboard({
           </div>
 
           <div className="experiment-header-actions">
-            <span className="demo-label">SYNTHETIC DEMO DATA</span>
+            <span className="demo-label">SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS</span>
             <Link href="/">← Overview</Link>
           </div>
         </header>
