@@ -12,7 +12,9 @@ import {
   type DataTableColumn,
 } from "@/components/dashboard/data-table";
 import { ExperimentDetails } from "@/components/dashboard/experiment-details";
-import { ExperimentFigures } from "@/components/dashboard/experiment-figures";
+import { ExperimentStatusFigure } from "@/components/dashboard/experiment-status-figure";
+import { ExperimentDurationFigure } from "@/components/dashboard/experiment-duration-figure";
+import { formatExperimentDurationValue } from "@/lib/experiment-duration";
 import { FilterPanel } from "@/components/dashboard/filter-panel";
 import { MetricCard } from "@/components/dashboard/metric-card";
 import { SearchInput } from "@/components/dashboard/search-input";
@@ -25,7 +27,7 @@ import {
   type ExperimentStatusFilter,
 } from "@/types/experiment";
 
-interface ExperimentDashboardProps {
+export interface ExperimentDashboardProps {
   dataState: DashboardDataState<unknown>;
   onRetry?: () => void;
 }
@@ -61,14 +63,6 @@ function formatDate(value: string): string {
     : date.toLocaleDateString(undefined, {
         dateStyle: "medium",
       });
-}
-
-function formatDuration(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) {
-    return "Unavailable";
-  }
-
-  return `${(value / 1000).toFixed(1)}s`;
 }
 
 function validateState(dataState: DashboardDataState<unknown>): ValidatedState {
@@ -190,7 +184,7 @@ export function ExperimentDashboard({
         id: "duration",
         header: "Duration",
         accessor: (experiment) => experiment.durationMs ?? null,
-        render: (experiment) => formatDuration(experiment.durationMs),
+        render: (experiment) => formatExperimentDurationValue(experiment.durationMs),
         sortable: true,
       },
       {
@@ -334,7 +328,13 @@ export function ExperimentDashboard({
           />
         </section>
 
-        <ExperimentFigures experiments={experiments} />
+        <div
+          role="region"
+          aria-label="Synthetic experiment figures"
+        >
+          <ExperimentStatusFigure experiments={experiments} />
+          <ExperimentDurationFigure experiments={experiments} />
+        </div>
 
         <section
           className="experiment-table-section"

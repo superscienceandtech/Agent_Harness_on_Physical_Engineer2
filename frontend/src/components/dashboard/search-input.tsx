@@ -1,4 +1,4 @@
-interface SearchInputProps {
+export interface SearchInputProps {
   id: string;
   label: string;
   value: string;

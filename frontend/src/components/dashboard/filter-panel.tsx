@@ -3,7 +3,7 @@ export interface FilterOption<T extends string> {
   label: string;
 }
 
-interface FilterPanelProps<T extends string> {
+export interface FilterPanelProps<T extends string> {
   id: string;
   label: string;
   value: T;

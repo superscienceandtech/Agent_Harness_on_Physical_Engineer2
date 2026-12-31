@@ -11,24 +11,24 @@ type PartialDashboardState = Extract<
   { status: "partial" }
 >;
 
-type LoadingStateProps = {
+export interface LoadingStateProps {
   label?: string;
-};
+}
 
-type ErrorStateProps = {
+export interface ErrorStateProps {
   state: ErrorDashboardState;
   title?: string;
   action?: ReactNode;
-};
+}
 
-type EmptyStateProps = {
+export interface EmptyStateProps {
   title: string;
   children: ReactNode;
-};
+}
 
-type PartialDataNoticeProps = {
+export interface PartialDataNoticeProps {
   state: PartialDashboardState;
-};
+}
 
 export function LoadingState({
   label = "Loading data",

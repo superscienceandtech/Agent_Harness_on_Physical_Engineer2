@@ -8,7 +8,7 @@ export interface DataTableColumn<T> {
   sortable?: boolean;
 }
 
-interface DataTableProps<T> {
+export interface DataTableProps<T> {
   columns: readonly DataTableColumn<T>[];
   data: readonly T[];
   getRowKey: (row: T) => string;
@@ -34,12 +34,6 @@ function compareValues(
   if (left === right) {
     return 0;
   }
-  if (left === null || left === undefined) {
-    return 1;
-  }
-  if (right === null || right === undefined) {
-    return -1;
-  }
   if (typeof left === "number" && typeof right === "number") {
     return left - right;
   }
@@ -62,8 +56,27 @@ export function DataTable<T>({
   tableLabel = "Data table",
 }: DataTableProps<T>) {
   const [sort, setSort] = useState<SortState | null>(null);
-  const [page, setPage] = useState(1);
   const effectivePageSize = Math.max(1, pageSize);
+  const [pagination, setPagination] = useState(() => ({
+    data,
+    dataLength: data.length,
+    pageSize: effectivePageSize,
+    page: 1,
+  }));
+
+  const paginationMatchesData =
+    pagination.data === data &&
+    pagination.dataLength === data.length &&
+    pagination.pageSize === effectivePageSize;
+  if (!paginationMatchesData) {
+    setPagination({
+      data,
+      dataLength: data.length,
+      pageSize: effectivePageSize,
+      page: 1,
+    });
+  }
+  const page = paginationMatchesData ? pagination.page : 1;
 
   const sortedData = useMemo(() => {
     if (!sort) {
@@ -77,8 +90,26 @@ export function DataTable<T>({
 
     const direction = sort.direction === "asc" ? 1 : -1;
     return [...data].sort(
-      (left, right) =>
-        direction * compareValues(column.accessor(left), column.accessor(right)),
+      (left, right) => {
+        const leftValue = column.accessor(left);
+        const rightValue = column.accessor(right);
+        const leftUnavailable =
+          leftValue === null || leftValue === undefined;
+        const rightUnavailable =
+          rightValue === null || rightValue === undefined;
+
+        if (leftUnavailable && rightUnavailable) {
+          return 0;
+        }
+        if (leftUnavailable) {
+          return 1;
+        }
+        if (rightUnavailable) {
+          return -1;
+        }
+
+        return direction * compareValues(leftValue, rightValue);
+      },
     );
   }, [columns, data, sort]);
 
@@ -93,11 +124,39 @@ export function DataTable<T>({
     startIndex + effectivePageSize,
   );
 
+  const rowKeys = useMemo(() => {
+    const keyCounts = new Map<string, number>();
+    for (const row of sortedData) {
+      const rowKey = getRowKey(row);
+      keyCounts.set(rowKey, (keyCounts.get(rowKey) ?? 0) + 1);
+    }
+
+    const occurrences = new Map<string, number>();
+    return sortedData.map((row) => {
+      const rowKey = getRowKey(row);
+      if (keyCounts.get(rowKey) === 1) {
+        return `unique:${rowKey}`;
+      }
+
+      // When supplied identity is duplicated, add a deterministic occurrence
+      // suffix. There is no additional identity in this case to use instead.
+      const occurrence = occurrences.get(rowKey) ?? 0;
+      occurrences.set(rowKey, occurrence + 1);
+      return `duplicate:${rowKey}:${occurrence}`;
+    });
+  }, [getRowKey, sortedData]);
+
   function handleSort(column: DataTableColumn<T>) {
     if (!column.sortable) {
       return;
     }
 
+    setPagination({
+      data,
+      dataLength: data.length,
+      pageSize: effectivePageSize,
+      page: 1,
+    });
     setSort((current) => {
       if (current?.columnId !== column.id) {
         return { columnId: column.id, direction: "asc" };
@@ -107,6 +166,15 @@ export function DataTable<T>({
         columnId: column.id,
         direction: current.direction === "asc" ? "desc" : "asc",
       };
+    });
+  }
+
+  function setCurrentPage(nextPage: number) {
+    setPagination({
+      data,
+      dataLength: data.length,
+      pageSize: effectivePageSize,
+      page: nextPage,
     });
   }
 
@@ -163,8 +231,8 @@ export function DataTable<T>({
                 </td>
               </tr>
             ) : (
-              pageData.map((row) => (
-                <tr key={getRowKey(row)}>
+              pageData.map((row, pageIndex) => (
+                <tr key={rowKeys[startIndex + pageIndex]}>
                   {columns.map((column) => (
                     <td key={column.id}>
                       {column.render
@@ -183,7 +251,7 @@ export function DataTable<T>({
         <nav className="pagination" aria-label="Table pagination">
           <button
             type="button"
-            onClick={() => setPage(Math.max(1, currentPage - 1))}
+            onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
             disabled={currentPage === 1}
             aria-label="Previous page"
           >
@@ -194,7 +262,7 @@ export function DataTable<T>({
           </span>
           <button
             type="button"
-            onClick={() => setPage(Math.min(pageCount, currentPage + 1))}
+            onClick={() => setCurrentPage(Math.min(pageCount, currentPage + 1))}
             disabled={currentPage === pageCount}
             aria-label="Next page"
           >

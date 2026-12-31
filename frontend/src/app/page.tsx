@@ -1,7 +1,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import ActiveSectionNav from "@/components/active-section-nav";
+import { ActiveSectionNav } from "@/components/active-section-nav";
 import { EmptyState } from "@/components/dashboard-ui-states";
 
 const metrics = [

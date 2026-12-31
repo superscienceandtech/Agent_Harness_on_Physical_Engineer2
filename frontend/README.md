@@ -64,3 +64,24 @@ For focused tests:
     pnpm exec playwright test e2e/experiment-dashboard.spec.ts
 
 The experiment dashboard uses synthetic demo data, not official competition results. Live API integration remains pending the required API contract and backend/runtime approvals.
+
+## Reusable components
+
+Reusable component exports and implementation guidance are documented in
+[`docs/component-package.md`](docs/component-package.md). The component
+documentation includes synthetic-only limitations and duration validation
+behavior.
+
+## Routes
+
+- `/` — engineering overview with explicitly unavailable live-data states.
+- `/experiments` — synthetic-only experiment dashboard. It includes search,
+  status filtering, sorting, pagination, status and duration summaries, and an
+  accessible details dialog.
+
+The `/experiments` route and duration/status figures preserve the warning:
+
+`SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS`
+
+Do not replace this fixture with benchmark or operational results until the
+API contract and runtime integration are approved.
