@@ -1,4 +1,4 @@
-﻿# PLE Vanguard frontend
+# PLE Vanguard frontend
 
 The frontend is a Next.js App Router dashboard skeleton. It presents no benchmark results or fabricated operational metrics: unavailable values remain empty until a confirmed source supplies them.
 
@@ -26,12 +26,35 @@ The current dashboard is not connected to official evaluator results. The backen
 
 - The backend exposes a WebSocket server bound to `0.0.0.0:$PORT`.
 - Only the official evaluator communicates with the backend WebSocket server.
-- The frontend does not directly call backend HTTP endpoints or connect to the backend WebSocket server.
-- No frontend REST base URL, endpoint, DTO, CORS configuration, or backend API authentication is required under the current architecture.
+- The frontend does not directly connect to the backend WebSocket server.
+- The frontend does not call backend HTTP or REST endpoints.
+- No frontend REST base URL, HTTP endpoint, DTO, CORS configuration, backend API key, or HTTP authentication is required under the current architecture.
 - The model is declared in `model_api` in `submission.yaml`. No credential is stored there; the evaluator provides model access through its proxy.
-- Never put model API credentials in frontend code, browser-visible environment variables, committed files, or public documentation.
+- Model API credentials must never be placed in frontend code, browser-visible environment variables, committed files, screenshots, or public documentation.
 
 See `docs/api-contract-requirements.md` and `docs/api-integration-readiness-checklist.md` for the confirmed architecture and integration scope.
+
+## Future data-delivery requirements
+
+The dashboard is not currently connected to official evaluator results.
+
+If the team formally approves a future data-delivery mechanism, the following runtime and data requirements must be clarified before implementation:
+
+- Available task and run identifiers and their relationships.
+- Runtime lifecycle states, status meanings, and allowed transitions.
+- Cancellation, retry, timeout, partial-completion, and terminal-state behavior.
+- Authoritative evaluation result fields, score scales, direction, and aggregation rules.
+- Availability and units for runtime/latency, input/output tokens, token cost, and model ID.
+- Failure categories, severity, retryability, and associated task/run identifiers.
+- Available structured logs and diagnostic information.
+- Artifact and verification-evidence references, access restrictions, and redaction requirements.
+- Data freshness, update behavior, ordering, recovery, and handling of empty, unavailable, incomplete, or stale data.
+
+These are conditional runtime/data questions, not pending frontend REST endpoints, HTTP authentication, or a required direct backend connection.
+
+Any future implementation must follow the specifically approved data-delivery architecture. Approval of a data-delivery mechanism does not automatically imply REST or HTTP integration.
+
+No frontend data integration should begin based on assumptions. The team must first approve the data source, delivery architecture, ownership, access boundaries, available runtime data, evidence, and security constraints.
 
 ## Synthetic data policy
 
