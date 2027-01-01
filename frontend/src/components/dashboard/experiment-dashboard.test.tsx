@@ -52,7 +52,7 @@ describe("ExperimentDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("SYNTHETIC DEMO DATA")).toBeInTheDocument();
+    expect(screen.getAllByText("SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS")).toHaveLength(3);
     expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {

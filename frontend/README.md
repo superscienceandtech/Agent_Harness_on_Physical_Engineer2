@@ -1,4 +1,4 @@
-﻿# PLE Vanguard frontend
+# PLE Vanguard frontend
 
 The frontend is a Next.js App Router dashboard skeleton. It presents no benchmark results or fabricated operational metrics: unavailable values remain empty until a confirmed source supplies them.
 
@@ -10,7 +10,7 @@ The frontend is a Next.js App Router dashboard skeleton. It presents no benchmar
 - `src/components/active-section-nav.tsx` provides client-side active-section tracking for the dashboard in-page navigation; its links remain native anchors.
 - `src/app/globals.css` contains shared colors, responsive layout, focus styling, and component presentation.
 - `src/lib/dashboard-state.ts` defines a provisional, generic UI state union. It is independent of backend schemas and is not yet wired to the static page.
-- `src/lib/api-client.ts` provides an unused, backend-independent JSON transport. Its base URL and relative request path must be supplied by a future caller; it defines no endpoints, DTOs, authentication, or backend integration. Its generic response type is a compile-time assertion, not runtime schema validation; HTTP 204 resolves to `undefined`, while other successful responses must contain valid JSON.
+- `src/lib/api-client.ts` is an unused, backend-independent JSON transport helper. It is not connected to the backend or used by the current dashboard.
 
 ## Dashboard sections
 
@@ -18,28 +18,59 @@ The overview page contains in-page navigation for Overview, Tasks, Runs & Progre
 
 ## State ownership
 
-The current page has no runtime data state. Once an API contract is approved, page-level data loading should be owned in a focused data-access boundary, with view state passed into presentational components. `DashboardDataState<T>` is a provisional UI-facing pattern for loading, error, empty, partial, and success states only; `T` and error content must be based on the confirmed integration design. Replace or refine it if Yousuf's architecture contract calls for a different model. Error messages shown to users should be understandable and should not expose raw server details.
+The current dashboard is not connected to official evaluator results. The backend exposes a WebSocket server for the official evaluator; the frontend does not connect to that server directly and has no backend HTTP API integration.
 
-## API integration prerequisites and open questions
+`DashboardDataState<T>` remains a generic UI-state pattern for loading, error, empty, partial, and success states. It does not define a backend contract or imply that live data is available.
 
-Do not begin integration until Yousuf approves the API contract and Rafi confirms backend/runtime behavior. The transport helper is not connected to the dashboard and does not select an environment variable or base URL. No endpoint, DTO, response schema, or authentication method is approved. Track the integration prerequisites in `docs/api-contract-requirements.md`.
+## Backend and evaluator architecture
 
-**Yousuf — architecture and API contract**
+- The backend exposes a WebSocket server bound to `0.0.0.0:$PORT`.
+- Only the official evaluator communicates with the backend WebSocket server.
+- The frontend does not directly connect to the backend WebSocket server.
+- The frontend does not call backend HTTP or REST endpoints.
+- No frontend REST base URL, HTTP endpoint, DTO, CORS configuration, backend API key, or HTTP authentication is required under the current architecture.
+- The model is declared in `model_api` in `submission.yaml`. No credential is stored there; the evaluator provides model access through its proxy.
+- Model API credentials must never be placed in frontend code, browser-visible environment variables, committed files, screenshots, or public documentation.
 
-- What is the approved API base URL, and should calls run from the browser or a server-only Next.js boundary?
-- What authentication mechanism and environment variable names are approved? Which values are public, and which must remain server-only?
-- What are the endpoint paths, methods, query parameters, and pagination/filtering conventions for each dashboard resource?
-- What are the exact response and error schemas, including stable IDs, nullable fields, timestamps/time zones, and status vocabularies?
-- How should partial results, retries, rate limits, and API version changes be handled?
+See `docs/api-contract-requirements.md` and `docs/api-integration-readiness-checklist.md` for the confirmed architecture and integration scope.
 
-**Rafi — backend and runtime interfaces**
+## Future data-delivery requirements
 
-- Which task, run, evaluation, failure, artifact, log, and verification data are available, and when are they populated?
-- Which fields are authoritative for model ID, score, runtime/latency, input/output tokens, token cost, failure type, and verification status?
-- How are artifacts and logs accessed, what access control and URL lifetime apply, and what data must be redacted?
-- What runtime limitations, availability guarantees, or request constraints should the frontend account for?
+The dashboard is not currently connected to official evaluator results.
 
-Do not add guessed endpoints or schemas. If synthetic fixtures are later used for layout work, label them visibly as synthetic and keep them out of real result views.
+Only if the team formally approves a future data-delivery mechanism, the following requirements and questions become applicable. They must be clarified against that approved architecture before any implementation.
+
+**Conditional transport and contract questions (not current requirements):**
+
+- Whether a data-delivery interface is needed and, if so, its approved transport and architecture.
+- If an HTTP/REST interface is explicitly approved: its base URL, endpoints, request methods, and path/query parameters.
+- Whether authentication or other access control is required for that approved interface, and how credentials would be provisioned and protected. No frontend/backend API key or HTTP authentication is required by the current architecture.
+- Whether request/response DTOs or schemas are needed, including field definitions, types, required/optional fields, nullability, validation, and versioning.
+- If JSON responses are approved: response content types, error formats, status handling, and runtime schema-validation requirements. The unused `src/lib/api-client.ts` helper currently provides transport only; its generic response type is a compile-time assertion, not runtime schema validation. HTTP 204 resolves to `undefined`, while other successful responses must contain valid JSON.
+
+**Conditional runtime and data questions:**
+
+- Available task and run identifiers and their relationships.
+- Runtime lifecycle states, status meanings, and allowed transitions.
+- Cancellation, retry, timeout, partial-completion, and terminal-state behavior.
+- Authoritative evaluation result fields, score scales, direction, and aggregation rules.
+- Availability and units for runtime/latency, input/output tokens, token cost, and model ID.
+- Failure categories, severity, retryability, and associated task/run identifiers.
+- Available structured logs and diagnostic information.
+- Artifact and verification-evidence references, access restrictions, and redaction requirements.
+- Data freshness, update behavior, ordering, recovery, and handling of empty, unavailable, incomplete, or stale data.
+
+These items are conditional questions for a future, formally approved data-delivery design. They are not pending frontend REST endpoints, HTTP authentication, or a required direct backend connection under the current architecture. Approval of a data-delivery mechanism does not automatically imply REST or HTTP integration.
+
+No frontend data integration should begin based on assumptions. The team must first approve the data source, delivery architecture, ownership, access boundaries, available runtime data, evidence, and security constraints.
+
+## Synthetic data policy
+
+The `/experiments` dashboard uses synthetic fixtures for UI development and testing only. It must visibly display:
+
+`SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS`
+
+Never present synthetic fixtures as official competition results. Use only Tayef's verified evaluator data in the final write-up and official demo. Do not invent or infer official results.
 
 ## Run and validate locally
 
@@ -63,7 +94,7 @@ For focused tests:
     pnpm exec vitest run src/lib/api-client.test.ts
     pnpm exec playwright test e2e/experiment-dashboard.spec.ts
 
-The experiment dashboard uses synthetic demo data, not official competition results. Live API integration remains pending the required API contract and backend/runtime approvals.
+The experiment dashboard uses synthetic demo data, not official competition results. Direct frontend HTTP API integration is not applicable under the current evaluator-facing WebSocket architecture.
 
 ## Reusable components
 
@@ -83,5 +114,5 @@ The `/experiments` route and duration/status figures preserve the warning:
 
 `SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS`
 
-Do not replace this fixture with benchmark or operational results until the
-API contract and runtime integration are approved.
+Do not replace this fixture with benchmark or operational results unless
+verified evaluator data is provided through an approved data-delivery mechanism.
