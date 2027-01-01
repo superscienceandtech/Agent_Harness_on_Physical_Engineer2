@@ -10,7 +10,7 @@ The frontend is a Next.js App Router dashboard skeleton. It presents no benchmar
 - `src/components/active-section-nav.tsx` provides client-side active-section tracking for the dashboard in-page navigation; its links remain native anchors.
 - `src/app/globals.css` contains shared colors, responsive layout, focus styling, and component presentation.
 - `src/lib/dashboard-state.ts` defines a provisional, generic UI state union. It is independent of backend schemas and is not yet wired to the static page.
-- `src/lib/api-client.ts` provides an unused, backend-independent JSON transport. Its base URL and relative request path must be supplied by a future caller; it defines no endpoints, DTOs, authentication, or backend integration. Its generic response type is a compile-time assertion, not runtime schema validation; HTTP 204 resolves to `undefined`, while other successful responses must contain valid JSON.
+- `src/lib/api-client.ts` is an unused, backend-independent JSON transport helper. It is not connected to the backend or used by the current dashboard.
 
 ## Dashboard sections
 
@@ -38,7 +38,17 @@ See `docs/api-contract-requirements.md` and `docs/api-integration-readiness-chec
 
 The dashboard is not currently connected to official evaluator results.
 
-If the team formally approves a future data-delivery mechanism, the following runtime and data requirements must be clarified before implementation:
+Only if the team formally approves a future data-delivery mechanism, the following requirements and questions become applicable. They must be clarified against that approved architecture before any implementation.
+
+**Conditional transport and contract questions (not current requirements):**
+
+- Whether a data-delivery interface is needed and, if so, its approved transport and architecture.
+- If an HTTP/REST interface is explicitly approved: its base URL, endpoints, request methods, and path/query parameters.
+- Whether authentication or other access control is required for that approved interface, and how credentials would be provisioned and protected. No frontend/backend API key or HTTP authentication is required by the current architecture.
+- Whether request/response DTOs or schemas are needed, including field definitions, types, required/optional fields, nullability, validation, and versioning.
+- If JSON responses are approved: response content types, error formats, status handling, and runtime schema-validation requirements. The unused `src/lib/api-client.ts` helper currently provides transport only; its generic response type is a compile-time assertion, not runtime schema validation. HTTP 204 resolves to `undefined`, while other successful responses must contain valid JSON.
+
+**Conditional runtime and data questions:**
 
 - Available task and run identifiers and their relationships.
 - Runtime lifecycle states, status meanings, and allowed transitions.
@@ -50,9 +60,7 @@ If the team formally approves a future data-delivery mechanism, the following ru
 - Artifact and verification-evidence references, access restrictions, and redaction requirements.
 - Data freshness, update behavior, ordering, recovery, and handling of empty, unavailable, incomplete, or stale data.
 
-These are conditional runtime/data questions, not pending frontend REST endpoints, HTTP authentication, or a required direct backend connection.
-
-Any future implementation must follow the specifically approved data-delivery architecture. Approval of a data-delivery mechanism does not automatically imply REST or HTTP integration.
+These items are conditional questions for a future, formally approved data-delivery design. They are not pending frontend REST endpoints, HTTP authentication, or a required direct backend connection under the current architecture. Approval of a data-delivery mechanism does not automatically imply REST or HTTP integration.
 
 No frontend data integration should begin based on assumptions. The team must first approve the data source, delivery architecture, ownership, access boundaries, available runtime data, evidence, and security constraints.
 
