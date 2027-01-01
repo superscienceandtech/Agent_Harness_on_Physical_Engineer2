@@ -28,7 +28,7 @@ The current dashboard is not connected to official evaluator results. The backen
 - Only the official evaluator communicates with the backend WebSocket server.
 - The frontend does not directly call backend HTTP endpoints or connect to the backend WebSocket server.
 - No frontend REST base URL, endpoint, DTO, CORS configuration, or backend API authentication is required under the current architecture.
-- The model API credential is configured through `submission.yaml` under `model_api` and handled through the evaluator proxy.
+- The model is declared in `model_api` in `submission.yaml`. No credential is stored there; the evaluator provides model access through its proxy.
 - Never put model API credentials in frontend code, browser-visible environment variables, committed files, or public documentation.
 
 See `docs/api-contract-requirements.md` and `docs/api-integration-readiness-checklist.md` for the confirmed architecture and integration scope.

@@ -21,6 +21,6 @@ test("experiments route displays its synthetic-data label", async ({ page }) => 
     page.getByRole("heading", { level: 1 }),
   ).toContainText("Experiment dashboard");
   await expect(
-    page.getByText("SYNTHETIC DEMO DATA", { exact: true }),
+    page.locator("header").getByText("SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS", { exact: true }),
   ).toBeVisible();
 });

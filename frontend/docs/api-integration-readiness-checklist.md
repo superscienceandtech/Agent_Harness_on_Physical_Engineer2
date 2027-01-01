@@ -11,7 +11,7 @@
 - [x] Frontend does not directly connect to the backend WebSocket server.
 - [x] No frontend REST API integration is required.
 - [x] No frontend backend API key or HTTP authentication is required.
-- [x] Model API credentials are configured through `submission.yaml` under `model_api` and handled through the evaluator proxy.
+- [x] The model is declared in `model_api` in `submission.yaml`; no credential is stored there, and the evaluator provides model access through its proxy.
 
 ## 2. Frontend Readiness
 

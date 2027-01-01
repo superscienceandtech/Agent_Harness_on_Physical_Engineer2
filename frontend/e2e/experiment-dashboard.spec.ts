@@ -10,7 +10,7 @@ test("experiment dashboard supports figures, search, filtering, sorting, and pag
   ).toBeVisible();
 
   await expect(
-    page.getByText("SYNTHETIC DEMO DATA", { exact: true }),
+    page.locator("header").getByText("SYNTHETIC DEMO DATA — NOT OFFICIAL COMPETITION RESULTS", { exact: true }),
   ).toBeVisible();
 
   await expect(

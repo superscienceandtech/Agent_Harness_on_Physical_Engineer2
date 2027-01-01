@@ -11,8 +11,7 @@
 
 ## Model API credentials
 
-- The model API credential is configured through the `model_api` section of `submission.yaml`.
-- The evaluator proxy handles the model API credential and related communication.
+- The model is declared in `model_api` in `submission.yaml`. No credential is stored there; the evaluator provides model access through its proxy.
 - Never place model API credentials in frontend code, browser environment variables, committed files, screenshots, or public documentation.
 - Never share credentials in chat or commit them to the repository.
 
