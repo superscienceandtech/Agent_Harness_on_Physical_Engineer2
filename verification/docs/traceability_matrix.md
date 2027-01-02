@@ -23,6 +23,9 @@ Check IDs: A = result checks, P = plan checks, S = solution checks.
 | VR-10 | Detect circular dependencies and never flag a valid shared dependency | P4 | `T_PLAN_08` to `T_PLAN_11`, `T_PLAN_17`, `T_PLAN_PROP_01`, `T_PLAN_PROP_02` | Critical |
 | VR-11 | Recompute every constraint, bound and objective of a solver answer. Never accept "infeasible", "unknown" or "timeout" as a PASS | S1 to S6 | `T_SOL_01` to `T_SOL_19`, `T_SOL_PROP_01`, `T_SOL_PROP_02` | Critical |
 | VR-12 | Produce a machine-readable report with run ID, input hash, checker version and timestamp | report.py | `T_REP_01` to `T_REP_09` | Medium |
+| VR-14 | Answer UNKNOWN, never PASS, when the checker cannot decide or breaks | X0, A1, S3, S5, S6 | `T_RISK_06` to `T_RISK_10`, `T_RISK_13`, `T_RISK_14` | Critical |
+| VR-15 | Report a missing, empty, malformed or self-contradicting deliverable file | D1 to D3 | `T_RISK_01` to `T_RISK_07` | High |
+| VR-16 | Agree with a second calculation method (exact fractions) | `qa/second_check.py` | `T_SECOND_01` | High |
 | VR-13 | Measure how many planted mistakes are caught, check for false alarms and record open failures | seeded-defect run (`qa/`) | `T_QA_01` to `T_QA_04` | High |
 
 ## Tolerances and assumptions
@@ -35,6 +38,7 @@ Check IDs: A = result checks, P = plan checks, S = solution checks.
 ## Known limits (not hidden)
 
 - "optimal" is only checked for feasibility and for the objective value. We do not prove it is the best answer.
-- "infeasible", "unknown" and "timeout" are reported as WARNING, because recomputation cannot prove them.
+- "infeasible", "unknown" and "timeout" are reported as UNKNOWN, because recomputation cannot prove them.
+- Matrix updated 1 Jan 2027 for checker version 0.3.
 - No tests yet on real runtime output, because the real output format is not confirmed.
 - Matrix IDs VR-01 to VR-07 follow the labels used in the 18 Dec tests. Compare them with `verification_strategy.md` before sign-off.

@@ -15,4 +15,5 @@ incomplete or badly formed, even if the number is right.
 | F7 | Broken plan logic | Correctness | Steps waiting for each other | P3, P4, P6 | Critical |
 | F8 | Broken constraint or bound | Correctness | Hard limit exceeded | S2, S3, S4 | Critical |
 | F9 | Unproven claim | Correctness | "infeasible" without proof | S5, S6 | High |
-| F10 | Checker crash | Tool defect | Gigantic number stops the checker | none yet | High |
+| F10 | Checker failure | Tool defect | Gigantic number stops the checker (fixed in 0.3) | X0 | High |
+| F11 | Missing or unreadable file | Deliverable | Empty or broken JSON | D1, D2, D3 | High |

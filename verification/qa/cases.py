@@ -109,7 +109,7 @@ def all_cases():
         # Tricky (adversarial) cases.
         _case("ADV-01", "F5", "beam", _change(BEAM, (("task_id",), "")), "A5", "empty task_id"),
         _case("ADV-02", "F5", "plan", _change(PLAN, (("plan_id",), "")), "P1", "empty plan_id"),
-        _case("ADV-03", "F10", "beam", _change(BEAM, (("inputs", "L", "value"), 10**400)), "A6", "gigantic whole number"),
+        _case("ADV-03", "F10", "beam", _change(BEAM, (("inputs", "L", "value"), 10**400)), "A3", "gigantic whole number"),
         _case("ADV-04", "F10", "beam", _change(BEAM, (("inputs", "L", "value"), 1e200)), "A1", "gigantic decimal number"),
         _case("ADV-05", "F5", "solution", _solve(problem=dup), "S1", "two constraints share one id"),
         _case("ADV-06", "F5", "solution", _solve((("values",), {"x": 3, "y": 1, "z": 9})), "S1", "extra unknown variable"),

@@ -57,10 +57,10 @@ The verifier only reads these structures. It never reads private code.
   "run_id": "uuid",
   "kind": "result | plan | solution",
   "timestamp_utc": "2026-12-23T10:00:00Z",
-  "checker_version": "0.2",
+  "checker_version": "0.3",
   "input_hash": "sha256:...",
-  "status": "PASS | WARNING | FAIL",
-  "finding_counts": {"FAIL": 0, "WARNING": 0},
+  "status": "PASS | WARNING | UNKNOWN | FAIL",
+  "finding_counts": {"FAIL": 0, "WARNING": 0, "UNKNOWN": 0},
   "findings": [{"check": "A1", "status": "FAIL", "severity": "Critical", "message": "..."}]
 }
 ```

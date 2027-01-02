@@ -2,8 +2,8 @@
 from qa.cases import all_cases
 from qa.run_qa import run_case, summarise
 
-# Open failures listed in docs/qa_report.md. Remove an id here once it is fixed.
-KNOWN_OPEN = {f"ADV-0{n}" for n in range(1, 9)}
+# Cases allowed to fail. Empty: the 8 weak spots from 26 Dec are fixed.
+KNOWN_OPEN = set()
 
 ROWS = [run_case(case) for case in all_cases()]
 

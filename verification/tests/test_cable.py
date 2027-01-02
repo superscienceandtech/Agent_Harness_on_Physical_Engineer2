@@ -6,7 +6,7 @@ Worked by hand: I = 20 A, L = 50 m, A = 6 mm^2, rho = 0.0172 ohm*mm^2/m
 """
 from hypothesis import given, strategies as st
 
-from verifier import FAIL, PASS, WARNING, verify, verify_cable
+from verifier import FAIL, PASS, UNKNOWN, WARNING, verify, verify_cable
 
 
 def good_cable():
@@ -76,7 +76,7 @@ def test_T_CABLE_07_conflicting_lengths_need_review():
     res = good_cable()
     res["inputs"]["L"]["value"] = [50, 55]
     report = verify_cable(res)
-    assert report["status"] == WARNING  # never PASS
+    assert report["status"] == UNKNOWN  # never PASS
     assert has(report, "A3", WARNING)
 
 

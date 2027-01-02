@@ -92,3 +92,12 @@ Synthetic data only. Test IDs follow the same pattern as the 18 Dec catalogue.
 | Group | IDs | What it covers | Type |
 |---|---|---|---|
 | QA run | T-QA-01 to T-QA-04 | Unique case ids, all planted mistakes caught, no false alarms, open failures match the report | regression |
+
+## Added 1 Jan 2027 (checker 0.3)
+
+| Group | IDs | What it covers | Type |
+|---|---|---|---|
+| Output risks | T-RISK-01 to T-RISK-15 | Missing, empty, malformed and contradictory files, UNKNOWN results, huge numbers, empty ids | negative, adversarial |
+| Second method | T-SECOND-01 | 400 random cases compared with exact fraction arithmetic | property |
+
+Changed: T-CABLE-07, T-CONF-01, T-SOL-09, T-SOL-10 and T-SOL-17 now expect UNKNOWN instead of WARNING.

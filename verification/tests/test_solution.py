@@ -9,7 +9,7 @@ import copy
 import pytest
 from hypothesis import given, strategies as st
 
-from verifier import FAIL, PASS, WARNING, check_solution
+from verifier import FAIL, PASS, UNKNOWN, WARNING, check_solution
 
 
 def good_problem():
@@ -100,14 +100,14 @@ def test_T_SOL_08_equality_constraint_is_checked():
 
 def test_T_SOL_09_infeasible_claim_is_never_a_pass():
     report = check_solution(good_problem(), {"status": "infeasible"})
-    assert report["status"] == WARNING
-    assert has(report, "S6", WARNING)
+    assert report["status"] == UNKNOWN
+    assert has(report, "S6", UNKNOWN)
     assert "not independently verified" in str(report["findings"])
 
 
 @pytest.mark.parametrize("status", ["unknown", "timeout"])
 def test_T_SOL_10_unknown_or_timeout_is_never_a_pass(status):
-    assert check_solution(good_problem(), {"status": status})["status"] == WARNING
+    assert check_solution(good_problem(), {"status": status})["status"] == UNKNOWN
 
 
 def test_T_SOL_11_unknown_status_word_fails():
@@ -147,8 +147,8 @@ def test_T_SOL_17_missing_objective_value_is_a_warning():
     sol = good_solution()
     del sol["objective_value"]
     report = check_solution(good_problem(), sol)
-    assert report["status"] == WARNING
-    assert has(report, "S5", WARNING)
+    assert report["status"] == UNKNOWN
+    assert has(report, "S5", UNKNOWN)
 
 
 def test_T_SOL_18_problem_without_objective_still_checks_constraints():
