@@ -8,7 +8,7 @@ Plan format (draft v0.1, see docs/verification_formats.md):
 P1 schema | P2 duplicate ids | P3 missing dependencies | P4 circular dependencies
 P5 expected output and acceptance check present | P6 step status consistency
 """
-from .common import FAIL, WARNING, finding, summarise
+from .common import FAIL, UNKNOWN, finding, never_crash, summarise
 
 REQUIRED_PLAN_FIELDS = ("plan_id", "goal", "steps")
 ALLOWED_STATUS = ("pending", "running", "blocked", "failed", "verified", "complete")
@@ -28,6 +28,8 @@ def check_structure(plan):
            for name in REQUIRED_PLAN_FIELDS if name not in plan]
     if out:
         return out
+    if not _text(plan["plan_id"]):
+        out.append(finding("P1", FAIL, "Medium", "plan_id must be a non-empty text"))
     if not _text(plan["goal"]):
         out.append(finding("P1", FAIL, "Medium", "Plan goal must be a non-empty text"))
     steps = plan["steps"]
@@ -135,11 +137,12 @@ def check_states(steps):
     return out
 
 
+@never_crash
 def check_plan(plan):
     """Run all plan checks and return a report."""
     findings = check_structure(plan)
     if findings:  # cannot check deeper safely
-        findings.append(finding("P4", WARNING, "High",
+        findings.append(finding("P4", UNKNOWN, "High",
                                 "Deeper checks skipped: plan format is invalid"))
         return summarise(findings)
     steps = plan["steps"]

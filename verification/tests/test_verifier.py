@@ -8,7 +8,7 @@ import copy
 import pytest
 from hypothesis import given, strategies as st
 
-from verifier import FAIL, PASS, WARNING, verify
+from verifier import FAIL, PASS, UNKNOWN, WARNING, verify
 
 
 def good_result():
@@ -105,7 +105,7 @@ def test_T_CONF_01_conflicting_values_need_review():
     res = good_result()
     res["inputs"]["L"]["value"] = [6, 6.5]
     report = verify(res)
-    assert report["status"] == WARNING  # never PASS
+    assert report["status"] == UNKNOWN  # never PASS
     assert has(report, "A3", WARNING)
     assert "6.5" in str(report["findings"])  # both values are shown
 

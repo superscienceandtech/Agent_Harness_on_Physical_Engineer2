@@ -12,8 +12,9 @@ tests keep working unchanged.
 """
 from checks import engine
 from checks.arithmetic import check_arithmetic as _check_arithmetic
-from checks.common import (ABS_TOL, FAIL, PASS, REL_TOL, WARNING,  # noqa: F401
-                           finding, is_number, summarise)
+from checks.common import (ABS_TOL, FAIL, PASS, REL_TOL, UNKNOWN,  # noqa: F401
+                           WARNING, finding, is_number, summarise)
+from checks.files import check_deliverable  # noqa: F401
 from checks.inputs import check_inputs as _check_inputs
 from checks.schema import check_schema as _check_schema
 from checks.sources import check_sources as _check_sources

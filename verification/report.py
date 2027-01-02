@@ -45,6 +45,7 @@ def make_report(kind, payload, check_report, run_id=None, now=None):
         "finding_counts": {
             "FAIL": sum(f["status"] == "FAIL" for f in findings),
             "WARNING": sum(f["status"] == "WARNING" for f in findings),
+            "UNKNOWN": sum(f["status"] == "UNKNOWN" for f in findings),
         },
         "findings": findings,
     }

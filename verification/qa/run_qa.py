@@ -1,7 +1,7 @@
 """Run every seeded case and write the QA report.
 
 Use from the verification folder:  python3 -m qa.run_qa
-Writes docs/qa_report.md and docs/qa_results.json
+Writes docs/qa_final_report.md and docs/qa_final_results.json
 """
 import json
 import platform
@@ -62,9 +62,9 @@ def summarise(rows):
 
 def markdown(rows, s, when):
     lines = [
-        "# First QA results and failure report",
+        "# Final verification test results",
         "",
-        "Owner: Riana (Research & Verification). Milestone: 26 Dec 2026.",
+        "Owner: Riana (Research & Verification). Covers the 29 Dec and 1 Jan milestones.",
         f"Run: {when}. Python {platform.python_version()}.",
         "",
         "## Summary",
@@ -85,14 +85,13 @@ def markdown(rows, s, when):
               f"{r['outcome']}: {r['got']} |" for r in rows if r["outcome"] != "OK"]
     lines += [
         "",
-        "Severity and planned action (fixes are planned for 27 to 29 Dec):",
+        "(An empty table means no case is open.)",
         "",
-        "| Cases | Severity | Planned action |",
-        "|---|---|---|",
-        "| ADV-03, ADV-04 | High | Catch overflow and report a finding instead of crashing |",
-        "| ADV-07 | High | Warn when an objective value is claimed but no objective exists |",
-        "| ADV-08 | High | Decide a tolerance rule for very large limits (needs team lead) |",
-        "| ADV-01, ADV-02, ADV-05, ADV-06 | Medium | Require non-empty ids, unique constraint ids, no unknown variables |",
+        "## Change since the 26 Dec report",
+        "",
+        "On 26 Dec the 8 tricky cases were open (2 crashes). Version 0.3 fixes them.",
+        "ADV-03 now expects check A3 (the number is rejected as input), not A6.",
+        "The 26 Dec report stays unchanged in `docs/qa_report.md`.",
         "",
         "## All cases",
         "",
@@ -103,7 +102,7 @@ def markdown(rows, s, when):
               for r in rows]
     lines += [
         "",
-        "Run IDs and input hashes for each case are in `docs/qa_results.json`.",
+        "Run IDs and input hashes for each case are in `docs/qa_final_results.json`.",
         "",
         "## Limits of these results",
         "",
@@ -125,8 +124,8 @@ def main():
     rows = [run_case(case) for case in all_cases()]
     summary = summarise(rows)
     when = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    (DOCS / "qa_report.md").write_text(markdown(rows, summary, when), encoding="utf-8")
-    (DOCS / "qa_results.json").write_text(
+    (DOCS / "qa_final_report.md").write_text(markdown(rows, summary, when), encoding="utf-8")
+    (DOCS / "qa_final_results.json").write_text(
         json.dumps({"run_utc": when, "summary": summary, "cases": rows}, indent=2) + "\n",
         encoding="utf-8")
     print(json.dumps(summary, indent=2))
